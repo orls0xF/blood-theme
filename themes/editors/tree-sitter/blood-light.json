@@ -1,77 +1,77 @@
 {
   "theme": {
     "comment": {
-      "color": "#666462",
+      "color": "#686868",
       "italic": true,
       "bold": false
     },
     "comment.doc": {
-      "color": "#666462",
+      "color": "#686868",
       "italic": true,
       "bold": false
     },
     "keyword": {
-      "color": "#bd1530",
+      "color": "#dc1f3a",
       "italic": false,
       "bold": false
     },
     "boolean": {
-      "color": "#bd1530",
+      "color": "#dc1f3a",
       "italic": false,
       "bold": false
     },
     "variable.special": {
-      "color": "#bd1530",
+      "color": "#dc1f3a",
       "italic": false,
       "bold": false
     },
     "variable.builtin": {
-      "color": "#bd1530",
+      "color": "#dc1f3a",
       "italic": false,
       "bold": false
     },
     "constant.builtin": {
-      "color": "#bd1530",
+      "color": "#dc1f3a",
       "italic": false,
       "bold": false
     },
     "preproc": {
-      "color": "#bd1530",
+      "color": "#dc1f3a",
       "italic": false,
       "bold": false
     },
     "tag": {
-      "color": "#bd1530",
+      "color": "#dc1f3a",
       "italic": false,
       "bold": false
     },
     "type": {
-      "color": "#6b5648",
+      "color": "#585248",
       "italic": false,
       "bold": false
     },
     "type.builtin": {
-      "color": "#6b5648",
+      "color": "#585248",
       "italic": false,
       "bold": false
     },
     "constructor": {
-      "color": "#6b5648",
+      "color": "#585248",
       "italic": false,
       "bold": false
     },
     "constant": {
-      "color": "#6b5648",
+      "color": "#585248",
       "italic": false,
       "bold": false
     },
     "variant": {
-      "color": "#6b5648",
+      "color": "#585248",
       "italic": false,
       "bold": false
     },
     "enum": {
-      "color": "#6b5648",
+      "color": "#585248",
       "italic": false,
       "bold": false
     },
@@ -91,62 +91,62 @@
       "bold": false
     },
     "attribute": {
-      "color": "#666462",
+      "color": "#0a0a0a",
       "italic": false,
       "bold": false
     },
     "string": {
-      "color": "#7a5a00",
+      "color": "#4e3b0a",
       "italic": false,
       "bold": false
     },
     "string.escape": {
-      "color": "#7a5a00",
+      "color": "#4e3b0a",
       "italic": false,
       "bold": false
     },
     "string.regex": {
-      "color": "#7a5a00",
+      "color": "#4e3b0a",
       "italic": false,
       "bold": false
     },
     "string.special": {
-      "color": "#7a5a00",
+      "color": "#4e3b0a",
       "italic": false,
       "bold": false
     },
     "string.special.symbol": {
-      "color": "#7a5a00",
+      "color": "#4e3b0a",
       "italic": false,
       "bold": false
     },
     "number": {
-      "color": "#7a5a00",
+      "color": "#4e3b0a",
       "italic": false,
       "bold": false
     },
     "operator": {
-      "color": "#666462",
+      "color": "#686868",
       "italic": false,
       "bold": false
     },
     "punctuation": {
-      "color": "#666462",
+      "color": "#686868",
       "italic": false,
       "bold": false
     },
     "punctuation.bracket": {
-      "color": "#666462",
+      "color": "#686868",
       "italic": false,
       "bold": false
     },
     "punctuation.delimiter": {
-      "color": "#666462",
+      "color": "#686868",
       "italic": false,
       "bold": false
     },
     "punctuation.special": {
-      "color": "#666462",
+      "color": "#686868",
       "italic": false,
       "bold": false
     },
@@ -181,32 +181,32 @@
       "bold": false
     },
     "title": {
-      "color": "#bd1530",
+      "color": "#dc1f3a",
       "italic": false,
       "bold": true
     },
     "markup.heading": {
-      "color": "#bd1530",
+      "color": "#dc1f3a",
       "italic": false,
       "bold": true
     },
     "selector": {
-      "color": "#bd1530",
+      "color": "#dc1f3a",
       "italic": false,
       "bold": false
     },
     "selector.pseudo": {
-      "color": "#6b5648",
+      "color": "#585248",
       "italic": false,
       "bold": false
     },
     "text.literal": {
-      "color": "#7a5a00",
+      "color": "#4e3b0a",
       "italic": false,
       "bold": false
     },
     "link_uri": {
-      "color": "#7a5a00",
+      "color": "#4e3b0a",
       "italic": false,
       "bold": false
     },
@@ -221,12 +221,12 @@
       "bold": false
     },
     "label": {
-      "color": "#bd1530",
+      "color": "#c0182f",
       "italic": false,
       "bold": false
     },
     "lifetime": {
-      "color": "#bd1530",
+      "color": "#c0182f",
       "italic": false,
       "bold": false
     },
@@ -241,22 +241,22 @@
       "bold": true
     },
     "hint": {
-      "color": "#666462",
+      "color": "#686868",
       "italic": true,
       "bold": false
     },
     "predictive": {
-      "color": "#666462",
+      "color": "#686868",
       "italic": true,
       "bold": false
     },
     "diff.plus": {
-      "color": "#326428",
+      "color": "#244700",
       "italic": false,
       "bold": false
     },
     "diff.minus": {
-      "color": "#bd1530",
+      "color": "#c0182f",
       "italic": false,
       "bold": false
     }

@@ -1,0 +1,86 @@
+/// Moves a color to another ground: same hue, new lightness, a chosen contrast.
+/// The color space is Oklab, by Björn Ottosson: https://bottosson.github.io/posts/oklab/
+/// Contrast is WCAG 2. A color outside sRGB loses chroma, as in CSS Color 4: https://www.w3.org/TR/css-color-4/#GM-chroma
+namespace theme
+
+@derive(Copy)
+priv struct Oklab { l: f64, a: f64, b: f64 }
+
+/// `c` with the hue it has, and the lightness that gives it contrast `want` on `ground`.
+/// Beyond the reach of `ground` it ends at white or black.
+pub fn Color.with_contrast(c: Color, ground: Color, want: f64) -> Color {
+    let lab = c.oklab()
+    let white = Color { rgba: 0xffff_ffff }
+    let black = Color { rgba: 0x0000_00ff }
+    let to_white = ground.contrast(white) > ground.contrast(black)
+    // `near` is the ground's side, too little contrast; `far` has enough.
+    let near = ground.oklab().l
+    let far = if to_white { 1.0 } else { 0.0 }
+    for _ in 0..32 {
+        let mid = (near + far) / 2.0
+        if lab.at_lightness(mid).contrast(ground) < want { near = mid } else { far = mid }
+    }
+    lab.at_lightness(far)
+}
+
+priv fn Color.oklab(c: Color) -> Oklab {
+    let r = decode_channel(c.channel(0))
+    let g = decode_channel(c.channel(1))
+    let b = decode_channel(c.channel(2))
+    let l = (0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b).cbrt()
+    let m = (0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b).cbrt()
+    let s = (0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b).cbrt()
+    Oklab {
+        l: 0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s,
+        a: 1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s,
+        b: 0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s,
+    }
+}
+
+/// The same hue at lightness `l`, with as much of the chroma as sRGB can show there.
+priv fn Oklab.at_lightness(c: Oklab, l: f64) -> Color {
+    let full = Oklab { l, a: c.a, b: c.b }.linear()
+    if in_gamut(full) { return encode(full) }
+    let low = 0.0
+    let high = 1.0
+    for _ in 0..32 {
+        let mid = (low + high) / 2.0
+        if in_gamut(Oklab { l, a: c.a * mid, b: c.b * mid }.linear()) { low = mid } else { high = mid }
+    }
+    encode(Oklab { l, a: c.a * low, b: c.b * low }.linear())
+}
+
+priv fn Oklab.linear(c: Oklab) -> [f64; 3] {
+    let l = c.l + 0.3963377774 * c.a + 0.2158037573 * c.b
+    let m = c.l - 0.1055613458 * c.a - 0.0638541728 * c.b
+    let s = c.l - 0.0894841775 * c.a - 1.2914855480 * c.b
+    let l3 = l * l * l
+    let m3 = m * m * m
+    let s3 = s * s * s
+    [
+        4.0767416621 * l3 - 3.3077115913 * m3 + 0.2309699292 * s3,
+        -1.2684380046 * l3 + 2.6097574011 * m3 - 0.3413193965 * s3,
+        -0.0041960863 * l3 - 0.7034186147 * m3 + 1.7076147010 * s3,
+    ]
+}
+
+/// The margin is for rounding in the matrices, far below one step of 255.
+priv fn in_gamut(rgb: [f64; 3]) -> bool {
+    for i in 0..3 { if rgb[i] < -0.0001 || rgb[i] > 1.0001 { return false } }
+    true
+}
+
+priv fn decode_channel(byte: u32) -> f64 {
+    let x = byte.to_f64() / 255.0
+    if x <= 0.04045 { x / 12.92 } else { ((x + 0.055) / 1.055).pow(2.4) }
+}
+
+priv fn encode(rgb: [f64; 3]) -> Color {
+    let rgba: u32 = 0
+    for i in 0..3 {
+        let x = std.f64.clamp(rgb[i], 0.0, 1.0)
+        let coded = if x <= 0.0031308 { 12.92 * x } else { 1.055 * x.pow(1.0 / 2.4) - 0.055 }
+        rgba = (rgba << 8) | (coded * 255.0).round().to_u32()
+    }
+    Color { rgba: (rgba << 8) | 0xff }
+}

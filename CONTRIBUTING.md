@@ -14,6 +14,9 @@ Never edit `themes/`, `colors/` or `images/`. Commit them together with your cha
 Edit `spec/palettes/`. Each color is written once, with its source. The build refuses a palette that
 misses a role, breaks a contrast limit of `spec/roles.toml`, or makes two states look the same.
 
+Dark and Black take only colors of blood-lang.org. In Soft and Light, `derive = true` makes a site color lighter or
+darker for another ground, by the rule in `[derive]`.
+
 A palette with `extends = "dark"` holds only what differs from Dark, so a change to Dark reaches it too.
 A new palette is a new file there, plus its name in `themes` of `spec/family.toml`.
 

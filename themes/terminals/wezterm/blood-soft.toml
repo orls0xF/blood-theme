@@ -9,25 +9,25 @@ background = "#131211"
 cursor_bg = "#ff4258"
 cursor_border = "#ff4258"
 cursor_fg = "#131211"
-selection_bg = "#e8324c"
-selection_fg = "#0a0a0a"
+selection_bg = "#dc1f3a"
+selection_fg = "#ffffff"
 ansi = [
-    "#2c2b2a",
-    "#e8324c",
-    "#93c47f",
-    "#e0cd9a",
-    "#b5aca4",
+    "#262626",
+    "#dc1f3a",
+    "#b8e99a",
+    "#efd9a9",
+    "#c2bbaf",
     "#ff4258",
-    "#a2a2a2",
+    "#bcbcbc",
     "#e3e1dd",
 ]
 brights = [
-    "#686868",
+    "#7d7d7c",
     "#ff4258",
-    "#93c47f",
-    "#e0cd9a",
-    "#b5aca4",
+    "#b8e99a",
+    "#efd9a9",
+    "#c2bbaf",
     "#ff4258",
-    "#a2a2a2",
+    "#bcbcbc",
     "#ffffff",
 ]

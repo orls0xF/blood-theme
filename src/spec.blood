@@ -35,7 +35,18 @@ priv struct Distinct { roles: Vec<str> }
 
 @derive(std.Json)
 @std.Json(deny_unknown_fields)
-priv struct Source { hex: str, from: str }
+priv struct Source {
+    hex: str,
+    from: str,
+    /// Move it to this palette's ground, following `[derive]`.
+    @std.Json(default: true) derive: bool,
+}
+
+/// How a palette makes its colors out of the site's: each keeps its hue, and gets `gain` times the contrast
+/// on `to` that it has on `from`.
+@derive(std.Json)
+@std.Json(deny_unknown_fields)
+priv struct Derive { from: str, to: str, gain: f64 }
 
 @derive(std.Json)
 @std.Json(deny_unknown_fields)
@@ -164,7 +175,10 @@ priv fn resolve(raw: std.json.Value, path: str, file: str, depth: u64) -> Color 
     if depth > 16 { fail Fault.at(file, "`$path` refers to itself") }
     let value = lookup(raw, path) ?? { fail Fault.at(file, if depth == 0 { "missing role `$path`" } else { "no color or role `$path`" }) }
     let text = value.as_str() ?? text_at(value, "hex")
-    if Color.parse(text) is .Some(c) { return c }
+    if Color.parse(text) is .Some(c) {
+        let source = decode<Source>(value, "$file $path") ?? { return c }
+        return if source.derive { derive_color(raw, c, file)? } else { c }
+    }
     let end = text.find("}") ?? 0
     if text.starts_with("{") && end > 0 {
         let c = resolve(raw, text[1..end].clone(), file, depth + 1)?
@@ -176,11 +190,18 @@ priv fn resolve(raw: std.json.Value, path: str, file: str, depth: u64) -> Color 
     fail Fault.at(file, "`$path` is \"$text\", not #rrggbb, {group.name} or {group.name}1f")
 }
 
+priv fn derive_color(raw: std.json.Value, c: Color, file: str) -> Color fails { Fault } {
+    let rule = decode<Derive>(lookup(raw, "derive") ?? .Null, "$file [derive]")?
+    let .Some(from) = Color.parse(rule.from) else { fail Fault.at(file, "`derive.from` is \"${rule.from}\", not #rrggbb") }
+    let .Some(to) = Color.parse(rule.to) else { fail Fault.at(file, "`derive.to` is \"${rule.to}\", not #rrggbb") }
+    c.with_contrast(to, c.contrast(from) * rule.gain)
+}
+
 priv fn refuse_unknown(raw: std.json.Value, roles: Roles, file: str) fails { Fault } {
     let .Object { keys, values } = raw else { return }
     for i in 0..keys.len() {
         let key = keys[i]
-        if key == "name" || key == "appearance" || key == "extends" { continue }
+        if key == "name" || key == "appearance" || key == "extends" || key == "derive" { continue }
         let .Object { keys: names, values: entries } = values[i] else { fail Fault.at(file, "unknown entry `$key`") }
         if key == "color" {
             let seen: Map<str, str> = Map.new()

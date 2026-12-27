@@ -52,7 +52,7 @@ Then put `theme = blood-dark` in the Ghostty config.
 | ![Blood Dark](images/blood-dark.svg) | ![Blood Black](images/blood-black.svg) |
 | **Blood Dark**: the look of the website | **Blood Black**: the same on `#000000`, for OLED screens |
 | ![Blood Soft](images/blood-soft.svg) | ![Blood Light](images/blood-light.svg) |
-| **Blood Soft**: brighter text on a lighter background, for long sessions | **Blood Light**: for daylight |
+| **Blood Soft**: more contrast, with lighter text | **Blood Light**: Dark turned over, on white |
 
 ## Apps
 
@@ -80,7 +80,12 @@ It refuses a palette whose text is too hard to read.
 ## Credits
 
 Dark and Black use only the colors of [blood-lang.org](https://blood-lang.org). Black sets them on `#000000`.
-Soft and Light come from [Bloodletter](https://github.com/aewing/bloodletter), a community project, and Light also
-from Blood's light terminal. The code is under the [MIT license](LICENSE).
+Soft and Light start from the same colors. Where one has to be lighter or darker, the engine computes it
+([src/derive.blood](src/derive.blood)): the hue stays the same in [Oklab](https://bottosson.github.io/posts/oklab/),
+a color space by Björn Ottosson, and the lightness follows the contrast ratio of
+[WCAG](https://www.w3.org/WAI/WCAG21/Understanding/contrast-minimum.html). Soft has 1.27 times the contrast of Dark in
+those colors, which brings the faintest text to 4.5, the WCAG minimum. Light has the contrast of Dark.
+
+The code is under the [MIT license](LICENSE).
 
 This is a community project. It is not made, endorsed or supported by Anomaly or the Blood project.

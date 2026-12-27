@@ -1,47 +1,53 @@
-# The site has no light mode. Surfaces and syntax come from Bloodletter (aewing/bloodletter 3a68ac75).
+# Dark turned over: white where it is black. The site has no light mode, so this is made from its colors.
+# A site color that reads well on white stays as it is. One with `derive = true` is made darker: same hue in
+# Oklab, and on white the contrast it has on the site's black.
 name = "Light"
 appearance = "light"
 
+[derive]
+from = "#0a0a0a"
+to = "#ffffff"
+gain = 1.0
+
 [color]
-paper  = { hex = "#fcfbfa", from = "bloodletter monaco.js editor background" }
-chrome = { hex = "#f4f3f1", from = "bloodletter app.css" }
-sunk   = { hex = "#eae8e5", from = "bloodletter app.css" }
-active = { hex = "#f1efec", from = "bloodletter monaco.js active line" }
-line   = { hex = "#d5d2ce", from = "bloodletter app.css" }
-faint  = { hex = "#8f8c89", from = "bloodletter app.css" }
-grey   = { hex = "#666462", from = "bloodletter monaco.js comment" }
-soft   = { hex = "#5c5a58", from = "bloodletter app.css" }
-ink    = { hex = "#0a0a0a", from = "bloodletter app.css" }
-white  = { hex = "#ffffff", from = "bloodletter app.css" }
-red    = { hex = "#dc1f3a", from = "bloodletter app.css stamp" }
-hot    = { hex = "#ee213f", from = "bloodletter app.css brightness(1.08)" }
-deep   = { hex = "#bd1530", from = "bloodletter monaco.js keyword" }
-blush  = { hex = "#f7d9de", from = "bloodletter app.css" }
-rose   = { hex = "#f3c3cb", from = "bloodletter monaco.js selection" }
-umber  = { hex = "#6b5648", from = "bloodletter monaco.js type" }
-ochre  = { hex = "#7a5a00", from = "bloodletter monaco.js string" }
-leaf   = { hex = "#326428", from = "bloodletter app.css" }
+white   = { hex = "#ffffff", from = "landing.css:306 .tk-f" }
+paper   = { hex = "#f2f2f2", from = "landing.css --bs-head-ink" }
+line    = { hex = "#e3e1dd", from = "Source.css .home-source" }
+silver  = { hex = "#a2a2a2", from = "home-preview.css:62 --bs-ink-2" }
+smoke   = { hex = "#898989", from = "home-preview.css:62 --bs-ink-3" }
+grey    = { hex = "#686868", from = "landing.css:1333 --bs-ink-3" }
+ash     = { hex = "#5a5650", from = "home-preview.css:122 .start-command:hover" }
+black   = { hex = "#0a0a0a", from = "landing.css --bs-ground" }
+red     = { hex = "#dc1f3a", from = "landing.css --bs-red" }
+hot     = { hex = "#f23652", from = "landing.css:1437 .bs-stamp:hover" }
+deep    = { hex = "#c0182f", from = "landing.css:1439 .bs-stamp:active" }
+tint    = { hex = "#fbe4e7", from = "the site's removed line, red at 1f, on white" }
+plus    = { hex = "#86b36a21", from = "the site's editor, added line: .ic-line" }
+control = { hex = "#343230", from = "changelog.css:34 --bs-rule-strong", derive = true }
+stone   = { hex = "#a8a195", from = "landing.css .tk-t", derive = true }
+sand    = { hex = "#d1bc8c", from = "landing.css .tk-s", derive = true }
+moss    = { hex = "#9ccb7e", from = "Incremental.css:55 .ic-mark", derive = true }
 
 [surface]
-ground = "{color.paper}"
-chrome = "{color.chrome}"
-raised = "{color.active}"
-inset = "{color.sunk}"
-selected = "{color.blush}"
+ground = "{color.white}"
+chrome = "{color.white}"
+raised = "{color.paper}"
+inset = "{color.line}"
+selected = "{color.tint}"
 
 [text]
-primary = "{color.ink}"
-code = "{color.ink}"
-secondary = "{color.soft}"
+primary = "{color.black}"
+code = "{color.black}"
+secondary = "{color.ash}"
 tertiary = "{color.grey}"
-disabled = "{color.faint}"
+disabled = "{color.smoke}"
 
 [border]
-subtle = "{color.sunk}"
+subtle = "{color.line}"
 default = "{color.line}"
-control = "{color.line}"
-hover = "{color.faint}"
-focus = "{color.deep}"
+control = "{color.control}"
+hover = "{color.silver}"
+focus = "{accent.base}"
 
 [accent]
 base = "{color.red}"
@@ -51,52 +57,52 @@ active = "{color.deep}"
 bright = "{color.deep}"
 
 [status]
-success = "{color.leaf}"
-warning = "{ansi.yellow}"
+success = "{color.moss}"
+warning = "{color.sand}"
 error = "{color.deep}"
-info = "{ansi.blue}"
-conflict = "{ansi.magenta}"
+info = "{color.stone}"
+conflict = "{color.ash}"
 
 [diff]
-added = "{color.leaf}1a"      # derived: leaf at 10%
-removed = "{color.deep}1a"    # derived: deep at 10%
+added = "{color.plus}"
+removed = "{color.red}1f"
 
 [search]
 active = "{color.red}"
 on_active = "{color.white}"
-match = "{color.ochre}33"     # derived: ochre at 20%
+match = "{color.control}"
 
 [selection]
-background = "{color.rose}"
+background = "{color.control}"
 solid = "{color.red}"
 on_solid = "{color.white}"
 
 [syntax]
-keyword = "{color.deep}"
-type = "{color.umber}"
-function = "{color.ink}"
-attribute = "{color.grey}"
-string = "{color.ochre}"
+keyword = "{color.red}"
+type = "{color.stone}"
+function = "{color.black}"
+attribute = "{syntax.function}"
+string = "{color.sand}"
 number = "{syntax.string}"
 punctuation = "{color.grey}"
 comment = "{color.grey}"
 plain = "{text.code}"
 
-# Blood's own terminal, "Light": pkg/ui/terminal/theme.blood
+# As in Dark: no blue, magenta or cyan, so those take the other colors.
 [ansi]
-black = "#25262a"
-red = "#b32035"
-green = "#227549"
-yellow = "#8c5e1a"
-blue = "#2d60b4"
-magenta = "#903b8f"
-cyan = "#1f7183"
-white = "#84868c"
-bright_black = "#56585e"
-bright_red = "#cc2b40"
-bright_green = "#238050"
-bright_yellow = "#9a6418"
-bright_blue = "#346ecd"
-bright_magenta = "#a445a3"
-bright_cyan = "#1b7b8f"
-bright_white = "#9d9ea3"
+black = "{color.black}"
+red = "{color.red}"
+green = "{color.moss}"
+yellow = "{color.sand}"
+blue = "{color.stone}"
+magenta = "{color.deep}"
+cyan = "{color.ash}"
+white = "{color.smoke}"
+bright_black = "{color.grey}"
+bright_red = "{color.deep}"
+bright_green = "{color.moss}"
+bright_yellow = "{color.sand}"
+bright_blue = "{color.stone}"
+bright_magenta = "{color.deep}"
+bright_cyan = "{color.ash}"
+bright_white = "{color.silver}"

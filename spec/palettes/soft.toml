@@ -1,26 +1,29 @@
-# Easier on the eyes than Dark: brighter ink on a lighter ground. The colors come from Bloodletter's
-# dark mode (aewing/bloodletter 3a68ac75). What isn't here, such as the terminal colors, is Dark.
+# Dark with more contrast. The ground is the site's next lighter one, and its text colors are lighter.
+# A color with `derive = true` is a site color made lighter: same hue in Oklab, `gain` times its contrast.
 extends = "dark"
 name = "Soft"
 appearance = "dark"
 
+# 1.27 brings the site's faintest text, #686868, from 3.55 to 4.5, the minimum of WCAG AA.
+[derive]
+from = "#0a0a0a"
+to = "#131211"
+gain = 1.27
+
 [color]
-window = { hex = "#1a1918", from = "bloodletter monaco.js active line" }
-wine   = { hex = "#35121b", from = "bloodletter app.css --wash" }
-plum   = { hex = "#5a1a28", from = "bloodletter monaco.js selection" }
-line   = { hex = "#2c2b2a", from = "bloodletter app.css --line" }
-smoke  = { hex = "#8f8f8f", from = "bloodletter monaco.js comment" }
-red    = { hex = "#e8324c", from = "bloodletter app.css --stamp" }
-hot    = { hex = "#fb3652", from = "bloodletter app.css --stamp, brightness(1.08)" }
-stone  = { hex = "#b5aca4", from = "bloodletter monaco.js type" }
-sand   = { hex = "#e0cd9a", from = "bloodletter monaco.js string" }
-moss   = { hex = "#93c47f", from = "bloodletter app.css --good" }
+silver = { hex = "#a2a2a2", from = "home-preview.css:62 --bs-ink-2", derive = true }
+smoke  = { hex = "#898989", from = "home-preview.css:62 --bs-ink-3", derive = true }
+grey   = { hex = "#686868", from = "landing.css:1333 --bs-ink-3", derive = true }
+stone  = { hex = "#a8a195", from = "landing.css .tk-t", derive = true }
+sand   = { hex = "#d1bc8c", from = "landing.css .tk-s", derive = true }
+moss   = { hex = "#9ccb7e", from = "Incremental.css:55 .ic-mark", derive = true }
+tint   = { hex = "#2b1416", from = "the site's removed line, red at 1f, on --bs-surface" }
 
 [surface]
 ground = "{color.panel}"
+chrome = "{color.black}"
 raised = "{color.window}"
 inset = "{color.line}"
-selected = "{color.wine}"
 
 [text]
 code = "{color.paper}"
@@ -28,13 +31,5 @@ code = "{color.paper}"
 [border]
 focus = "{color.bright}"
 
-[selection]
-background = "{color.plum}"
-on_solid = "{color.black}"
-
 [syntax]
 keyword = "{color.bright}"
-function = "{color.paper}"
-attribute = "{color.smoke}"
-punctuation = "{color.smoke}"
-comment = "{color.smoke}"

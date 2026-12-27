@@ -63,6 +63,31 @@ test "a palette that extends another follows it" {
     }
 }
 
+priv fn color_of(hex: str) -> theme.Color { theme.Color.parse(hex) ?? theme.Color { rgba: 0 } }
+
+test "a derived color keeps its contrast on the new ground" {
+    let black = color_of("#0a0a0a")
+    let white = color_of("#ffffff")
+    for hex in ["#a8a195", "#d1bc8c", "#9ccb7e", "#dc1f3a"] {
+        let c = color_of(hex)
+        let want = c.contrast(black)
+        let gap = c.with_contrast(white, want).contrast(white) - want
+        assert gap > -0.15 && gap < 0.15
+        assert c.with_contrast(black, want).hex() == hex
+    }
+    assert white.with_contrast(white, 21.0).hex() == "#000000"
+}
+
+test "a derived color needs its rule" {
+    provide { std.sys.Host } {
+        let spec = real_spec()?
+        let light = "spec/palettes/light.toml"
+        assert after(spec, light, "[derive]", "[drive]").contains("unknown group `drive`")
+        assert after(spec, light, "to = \"#ffffff\"", "to = \"white\"").contains("`derive.to`")
+        assert after(spec, light, "derive = true", "derived = true").contains("derived")
+    }
+}
+
 test "a map must send every name of Blood's grammar to the right role" {
     provide { std.sys.Host } {
         let map = "spec/maps/textmate.toml"

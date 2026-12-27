@@ -11,17 +11,17 @@
         <key>background</key><string>#131211</string>
         <key>foreground</key><string>#f2f2f2</string>
         <key>caret</key><string>#ff4258</string>
-        <key>lineHighlight</key><string>#1a1918</string>
-        <key>selection</key><string>#5a1a28</string>
-        <key>gutterForeground</key><string>#8f8f8f</string>
-        <key>findHighlight</key><string>#e8324c</string>
+        <key>lineHighlight</key><string>#191816</string>
+        <key>selection</key><string>#343230</string>
+        <key>gutterForeground</key><string>#a1a1a0</string>
+        <key>findHighlight</key><string>#dc1f3a</string>
         <key>findHighlightForeground</key><string>#0a0a0a</string>
       </dict>
     </dict>
     <dict>
       <key>scope</key><string>comment, punctuation.definition.comment, string.quoted.docstring</string>
       <key>settings</key>
-      <dict><key>foreground</key><string>#8f8f8f</string><key>fontStyle</key><string>italic</string></dict>
+      <dict><key>foreground</key><string>#7d7d7c</string><key>fontStyle</key><string>italic</string></dict>
     </dict>
     <dict>
       <key>scope</key><string>keyword, storage, storage.type, storage.modifier, constant.language, variable.language, keyword.operator.new, keyword.operator.expression, keyword.operator.word, entity.name.tag</string>
@@ -31,32 +31,32 @@
     <dict>
       <key>scope</key><string>entity.name.type, entity.name.class, entity.other.inherited-class, support.type, support.class, storage.type.primitive, storage.type.numeric, variable.other.enummember, variable.other.constant, constant.other, entity.other.attribute-name</string>
       <key>settings</key>
-      <dict><key>foreground</key><string>#b5aca4</string><key>fontStyle</key><string></string></dict>
+      <dict><key>foreground</key><string>#c2bbaf</string><key>fontStyle</key><string></string></dict>
     </dict>
     <dict>
       <key>scope</key><string>entity.name.function, support.function, variable.function</string>
       <key>settings</key>
-      <dict><key>foreground</key><string>#f2f2f2</string><key>fontStyle</key><string></string></dict>
+      <dict><key>foreground</key><string>#ffffff</string><key>fontStyle</key><string></string></dict>
     </dict>
     <dict>
       <key>scope</key><string>entity.name.attribute, entity.name.function.decorator, punctuation.definition.annotation, punctuation.definition.decorator, storage.type.annotation</string>
       <key>settings</key>
-      <dict><key>foreground</key><string>#8f8f8f</string><key>fontStyle</key><string></string></dict>
+      <dict><key>foreground</key><string>#ffffff</string><key>fontStyle</key><string></string></dict>
     </dict>
     <dict>
       <key>scope</key><string>string, constant.character, punctuation.definition.string, punctuation.section.embedded, variable.interpolation, storage.type.string, source.blood string meta.embedded, source.blood string meta.embedded keyword.operator, markup.inline.raw, markup.underline.link</string>
       <key>settings</key>
-      <dict><key>foreground</key><string>#e0cd9a</string><key>fontStyle</key><string></string></dict>
+      <dict><key>foreground</key><string>#efd9a9</string><key>fontStyle</key><string></string></dict>
     </dict>
     <dict>
       <key>scope</key><string>constant.numeric, keyword.other.unit</string>
       <key>settings</key>
-      <dict><key>foreground</key><string>#e0cd9a</string><key>fontStyle</key><string></string></dict>
+      <dict><key>foreground</key><string>#efd9a9</string><key>fontStyle</key><string></string></dict>
     </dict>
     <dict>
       <key>scope</key><string>punctuation, meta.brace, keyword.operator</string>
       <key>settings</key>
-      <dict><key>foreground</key><string>#8f8f8f</string><key>fontStyle</key><string></string></dict>
+      <dict><key>foreground</key><string>#7d7d7c</string><key>fontStyle</key><string></string></dict>
     </dict>
     <dict>
       <key>scope</key><string>variable, entity.name.namespace, entity.name.module, support.type.property-name, meta.object-literal.key, meta.template.expression</string>
@@ -71,12 +71,12 @@
     <dict>
       <key>scope</key><string>markup.quote</string>
       <key>settings</key>
-      <dict><key>foreground</key><string>#a2a2a2</string><key>fontStyle</key><string></string></dict>
+      <dict><key>foreground</key><string>#bcbcbc</string><key>fontStyle</key><string></string></dict>
     </dict>
     <dict>
       <key>scope</key><string>markup.inserted</string>
       <key>settings</key>
-      <dict><key>foreground</key><string>#93c47f</string><key>fontStyle</key><string></string></dict>
+      <dict><key>foreground</key><string>#b8e99a</string><key>fontStyle</key><string></string></dict>
     </dict>
     <dict>
       <key>scope</key><string>markup.deleted, invalid</string>
@@ -86,17 +86,17 @@
     <dict>
       <key>scope</key><string>markup.changed</string>
       <key>settings</key>
-      <dict><key>foreground</key><string>#e0cd9a</string><key>fontStyle</key><string></string></dict>
+      <dict><key>foreground</key><string>#efd9a9</string><key>fontStyle</key><string></string></dict>
     </dict>
     <dict>
       <key>scope</key><string>markup.inserted, diff.inserted</string>
       <key>settings</key>
-      <dict><key>foreground</key><string>#93c47f</string><key>background</key><string>#22271d</string></dict>
+      <dict><key>foreground</key><string>#b8e99a</string><key>background</key><string>#22271d</string></dict>
     </dict>
     <dict>
       <key>scope</key><string>markup.deleted, diff.deleted</string>
       <key>settings</key>
-      <dict><key>foreground</key><string>#ff4258</string><key>background</key><string>#2d1618</string></dict>
+      <dict><key>foreground</key><string>#ff4258</string><key>background</key><string>#2b1416</string></dict>
     </dict>
   </array>
 </dict>
