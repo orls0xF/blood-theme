@@ -86,7 +86,7 @@
     <dict>
       <key>scope</key><string>markup.changed</string>
       <key>settings</key>
-      <dict><key>foreground</key><string>#edc478</string><key>fontStyle</key><string></string></dict>
+      <dict><key>foreground</key><string>#e0cd9a</string><key>fontStyle</key><string></string></dict>
     </dict>
     <dict>
       <key>scope</key><string>markup.inserted, diff.inserted</string>

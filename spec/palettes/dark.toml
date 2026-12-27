@@ -1,4 +1,4 @@
-# blood-lang.org. `from` says where each color was read, at anomalyco/blood 91b6fea2.
+# Only colors of blood-lang.org, read from the live site on 2026-12-27. No other source, no mixes of our own.
 # A role is "{group.name}", or "{group.name}1f" for the same color with alpha 1f.
 name = "Dark"
 appearance = "dark"
@@ -7,9 +7,6 @@ appearance = "dark"
 black   = { hex = "#0a0a0a", from = "landing.css --bs-ground" }
 panel   = { hex = "#131211", from = "changelog.css:31 --bs-surface" }
 window  = { hex = "#191816", from = "Ui.css:26 .ui-window[data-os=macOS]" }
-wine    = { hex = "#36171f", from = "landing.css:1949 .rd-ink-bar:hover" }
-plum    = { hex = "#4b1a26", from = "landing.css:2094 @keyframes rd-kick-ink-a" }
-rule    = { hex = "#222120", from = "changelog.css:33 --bs-rule" }
 line    = { hex = "#262626", from = "landing.css:1592 .tp-index --rule" }
 control = { hex = "#343230", from = "changelog.css:34 --bs-rule-strong" }
 ash     = { hex = "#5a5650", from = "home-preview.css:122 .start-command:hover" }
@@ -26,14 +23,15 @@ bright  = { hex = "#ff4258", from = "changelog.css:36 --bs-red-bright" }
 stone   = { hex = "#a8a195", from = "landing.css .tk-t" }
 sand    = { hex = "#d1bc8c", from = "landing.css .tk-s" }
 moss    = { hex = "#9ccb7e", from = "Incremental.css:55 .ic-mark" }
-plus    = { hex = "#86b36a21", from = "Incremental.css:54" }
+tint    = { hex = "#240d10", from = "the same line as the site shows it, on --bs-ground" }
+plus    = { hex = "#86b36a21", from = "the site's editor, added line: .ic-line" }
 
 [surface]
 ground = "{color.black}"
 chrome = "{color.black}"
 raised = "{color.panel}"
 inset = "{color.window}"
-selected = "{color.wine}"
+selected = "{color.tint}"
 
 [text]
 primary = "{color.paper}"
@@ -43,7 +41,7 @@ tertiary = "{color.smoke}"
 disabled = "{color.grey}"
 
 [border]
-subtle = "{color.rule}"
+subtle = "{color.line}"
 default = "{color.line}"
 control = "{color.control}"
 hover = "{color.ash}"
@@ -58,22 +56,22 @@ bright = "{color.bright}"
 
 [status]
 success = "{color.moss}"
-warning = "{ansi.yellow}"
+warning = "{color.sand}"
 error = "{color.bright}"
-info = "{ansi.blue}"
-conflict = "{ansi.magenta}"
+info = "{color.stone}"
+conflict = "{color.silver}"
 
 [diff]
 added = "{color.plus}"
-removed = "{color.red}1f"   # Incremental.css:51
+removed = "{color.red}1f"   # the site's editor, removed line: .ic-line
 
 [search]
 active = "{color.red}"
 on_active = "{color.black}"
-match = "{color.sand}33"     # derived: sand at 20%
+match = "{color.control}"
 
 [selection]
-background = "{color.plum}"
+background = "{color.control}"
 solid = "{color.red}"
 on_solid = "{color.white}"
 
@@ -88,21 +86,21 @@ punctuation = "{color.grey}"
 comment = "{color.grey}"
 plain = "{text.code}"
 
-# Blood's own terminal, "Dark": pkg/ui/terminal/theme.blood
+# The site has no blue, magenta or cyan, so those take its other inks.
 [ansi]
-black = "#2c2d34"
-red = "#f46e73"
-green = "#7dcfa1"
-yellow = "#edc478"
-blue = "#84b0f0"
-magenta = "#d394d6"
-cyan = "#85cfda"
-white = "#c6c7cb"
-bright_black = "#80838c"
-bright_red = "#fc9192"
-bright_green = "#97e5b8"
-bright_yellow = "#fada99"
-bright_blue = "#a2c6fb"
-bright_magenta = "#e4afe6"
-bright_cyan = "#a5e4ee"
-bright_white = "#f1f2f4"
+black = "{color.line}"
+red = "{color.red}"
+green = "{color.moss}"
+yellow = "{color.sand}"
+blue = "{color.stone}"
+magenta = "{color.bright}"
+cyan = "{color.silver}"
+white = "{color.bone}"
+bright_black = "{color.grey}"
+bright_red = "{color.bright}"
+bright_green = "{color.moss}"
+bright_yellow = "{color.sand}"
+bright_blue = "{color.stone}"
+bright_magenta = "{color.bright}"
+bright_cyan = "{color.silver}"
+bright_white = "{color.white}"

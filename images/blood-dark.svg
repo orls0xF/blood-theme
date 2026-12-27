@@ -21,21 +21,21 @@
     </g>
   </g>
   <g>
-    <circle cx="44" cy="341" r="9" fill="#2c2d34"/>
-    <circle cx="72" cy="341" r="9" fill="#f46e73"/>
-    <circle cx="100" cy="341" r="9" fill="#7dcfa1"/>
-    <circle cx="128" cy="341" r="9" fill="#edc478"/>
-    <circle cx="156" cy="341" r="9" fill="#84b0f0"/>
-    <circle cx="184" cy="341" r="9" fill="#d394d6"/>
-    <circle cx="212" cy="341" r="9" fill="#85cfda"/>
-    <circle cx="240" cy="341" r="9" fill="#c6c7cb"/>
-    <circle cx="400" cy="341" r="9" fill="#80838c"/>
-    <circle cx="428" cy="341" r="9" fill="#fc9192"/>
-    <circle cx="456" cy="341" r="9" fill="#97e5b8"/>
-    <circle cx="484" cy="341" r="9" fill="#fada99"/>
-    <circle cx="512" cy="341" r="9" fill="#a2c6fb"/>
-    <circle cx="540" cy="341" r="9" fill="#e4afe6"/>
-    <circle cx="568" cy="341" r="9" fill="#a5e4ee"/>
-    <circle cx="596" cy="341" r="9" fill="#f1f2f4"/>
+    <circle cx="44" cy="341" r="9" fill="#262626"/>
+    <circle cx="72" cy="341" r="9" fill="#dc1f3a"/>
+    <circle cx="100" cy="341" r="9" fill="#9ccb7e"/>
+    <circle cx="128" cy="341" r="9" fill="#d1bc8c"/>
+    <circle cx="156" cy="341" r="9" fill="#a8a195"/>
+    <circle cx="184" cy="341" r="9" fill="#ff4258"/>
+    <circle cx="212" cy="341" r="9" fill="#a2a2a2"/>
+    <circle cx="240" cy="341" r="9" fill="#e3e1dd"/>
+    <circle cx="400" cy="341" r="9" fill="#686868"/>
+    <circle cx="428" cy="341" r="9" fill="#ff4258"/>
+    <circle cx="456" cy="341" r="9" fill="#9ccb7e"/>
+    <circle cx="484" cy="341" r="9" fill="#d1bc8c"/>
+    <circle cx="512" cy="341" r="9" fill="#a8a195"/>
+    <circle cx="540" cy="341" r="9" fill="#ff4258"/>
+    <circle cx="568" cy="341" r="9" fill="#a2a2a2"/>
+    <circle cx="596" cy="341" r="9" fill="#ffffff"/>
   </g>
 </svg>

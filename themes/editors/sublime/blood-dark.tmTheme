@@ -12,7 +12,7 @@
         <key>foreground</key><string>#e3e1dd</string>
         <key>caret</key><string>#ff4258</string>
         <key>lineHighlight</key><string>#131211</string>
-        <key>selection</key><string>#4b1a26</string>
+        <key>selection</key><string>#343230</string>
         <key>gutterForeground</key><string>#898989</string>
         <key>findHighlight</key><string>#dc1f3a</string>
         <key>findHighlightForeground</key><string>#0a0a0a</string>
@@ -86,7 +86,7 @@
     <dict>
       <key>scope</key><string>markup.changed</string>
       <key>settings</key>
-      <dict><key>foreground</key><string>#edc478</string><key>fontStyle</key><string></string></dict>
+      <dict><key>foreground</key><string>#d1bc8c</string><key>fontStyle</key><string></string></dict>
     </dict>
     <dict>
       <key>scope</key><string>markup.inserted, diff.inserted</string>

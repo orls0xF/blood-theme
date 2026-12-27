@@ -79,7 +79,7 @@ It refuses a palette whose text is too hard to read.
 
 ## Credits
 
-Dark and Black take their colors from the [Blood](https://github.com/anomalyco/blood) website and repository.
+Dark and Black use only the colors of [blood-lang.org](https://blood-lang.org). Black sets them on `#000000`.
 Soft and Light come from [Bloodletter](https://github.com/aewing/bloodletter), a community project, and Light also
 from Blood's light terminal. The code is under the [MIT license](LICENSE).
 

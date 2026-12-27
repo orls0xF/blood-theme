@@ -18,7 +18,7 @@
       "light": "#bd1530"
     },
     "warning": {
-      "dark": "#edc478",
+      "dark": "#e0cd9a",
       "light": "#8c5e1a"
     },
     "success": {
@@ -26,7 +26,7 @@
       "light": "#326428"
     },
     "info": {
-      "dark": "#84b0f0",
+      "dark": "#b5aca4",
       "light": "#2d60b4"
     },
     "text": {
@@ -46,7 +46,7 @@
       "light": "#f1efec"
     },
     "backgroundElement": {
-      "dark": "#222120",
+      "dark": "#2c2b2a",
       "light": "#eae8e5"
     },
     "border": {
@@ -58,7 +58,7 @@
       "light": "#bd1530"
     },
     "borderSubtle": {
-      "dark": "#222120",
+      "dark": "#2c2b2a",
       "light": "#eae8e5"
     },
     "diffAdded": {

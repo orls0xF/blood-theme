@@ -17,14 +17,14 @@ highlight CursorLineNr guifg=#a2a2a2 gui=NONE
 highlight SignColumn guifg=#898989
 highlight FoldColumn guifg=#898989
 highlight Folded guifg=#a2a2a2 guibg=#131211
-highlight Visual guibg=#4b1a26
-highlight Search guifg=#e3e1dd guibg=#322e24
+highlight Visual guibg=#343230
+highlight Search guifg=#e3e1dd guibg=#343230
 highlight CurSearch guifg=#0a0a0a guibg=#dc1f3a
 highlight IncSearch guifg=#0a0a0a guibg=#dc1f3a gui=NONE
-highlight MatchParen guibg=#36171f gui=NONE
-highlight QuickFixLine guifg=#f2f2f2 guibg=#36171f
+highlight MatchParen guibg=#240d10 gui=NONE
+highlight QuickFixLine guifg=#f2f2f2 guibg=#240d10
 highlight Pmenu guifg=#f2f2f2 guibg=#131211
-highlight PmenuSel guifg=#f2f2f2 guibg=#36171f gui=NONE
+highlight PmenuSel guifg=#f2f2f2 guibg=#240d10 gui=NONE
 highlight PmenuSbar guibg=#131211
 highlight PmenuThumb guibg=#898989
 highlight StatusLine guifg=#a2a2a2 guibg=#131211 gui=NONE
@@ -42,19 +42,19 @@ highlight Question guifg=#a2a2a2
 highlight MoreMsg guifg=#a2a2a2
 highlight ModeMsg guifg=#a2a2a2
 highlight ErrorMsg guifg=#ff4258
-highlight WarningMsg guifg=#edc478
+highlight WarningMsg guifg=#d1bc8c
 
 " Changes and diagnostics
 highlight DiffAdd guifg=NONE guibg=#1a2016
 highlight DiffDelete guifg=NONE guibg=#240d10
 highlight DiffChange guifg=NONE guibg=#131211
-highlight DiffText guifg=NONE guibg=#4b1a26
+highlight DiffText guifg=NONE guibg=#343230
 highlight Added guifg=#9ccb7e
-highlight Changed guifg=#edc478
+highlight Changed guifg=#d1bc8c
 highlight Removed guifg=#ff4258
 highlight DiagnosticError guifg=#ff4258
-highlight DiagnosticWarn guifg=#edc478
-highlight DiagnosticInfo guifg=#84b0f0
+highlight DiagnosticWarn guifg=#d1bc8c
+highlight DiagnosticInfo guifg=#a8a195
 highlight DiagnosticHint guifg=#898989
 highlight DiagnosticOk guifg=#9ccb7e
 
@@ -75,7 +75,7 @@ highlight Special guifg=#e3e1dd
 highlight Operator guifg=#686868
 highlight Delimiter guifg=#686868
 highlight Underlined guifg=#ff4258
-highlight Todo guifg=#edc478 guibg=NONE gui=bold
+highlight Todo guifg=#d1bc8c guibg=NONE gui=bold
 highlight Error guifg=#ff4258 guibg=NONE
 
 " Tree-sitter
@@ -133,19 +133,19 @@ highlight @diff.plus guifg=#9ccb7e gui=NONE
 highlight @diff.minus guifg=#ff4258 gui=NONE
 
 " :terminal
-let g:terminal_color_0 = "#2c2d34"
-let g:terminal_color_1 = "#f46e73"
-let g:terminal_color_2 = "#7dcfa1"
-let g:terminal_color_3 = "#edc478"
-let g:terminal_color_4 = "#84b0f0"
-let g:terminal_color_5 = "#d394d6"
-let g:terminal_color_6 = "#85cfda"
-let g:terminal_color_7 = "#c6c7cb"
-let g:terminal_color_8 = "#80838c"
-let g:terminal_color_9 = "#fc9192"
-let g:terminal_color_10 = "#97e5b8"
-let g:terminal_color_11 = "#fada99"
-let g:terminal_color_12 = "#a2c6fb"
-let g:terminal_color_13 = "#e4afe6"
-let g:terminal_color_14 = "#a5e4ee"
-let g:terminal_color_15 = "#f1f2f4"
+let g:terminal_color_0 = "#262626"
+let g:terminal_color_1 = "#dc1f3a"
+let g:terminal_color_2 = "#9ccb7e"
+let g:terminal_color_3 = "#d1bc8c"
+let g:terminal_color_4 = "#a8a195"
+let g:terminal_color_5 = "#ff4258"
+let g:terminal_color_6 = "#a2a2a2"
+let g:terminal_color_7 = "#e3e1dd"
+let g:terminal_color_8 = "#686868"
+let g:terminal_color_9 = "#ff4258"
+let g:terminal_color_10 = "#9ccb7e"
+let g:terminal_color_11 = "#d1bc8c"
+let g:terminal_color_12 = "#a8a195"
+let g:terminal_color_13 = "#ff4258"
+let g:terminal_color_14 = "#a2a2a2"
+let g:terminal_color_15 = "#ffffff"

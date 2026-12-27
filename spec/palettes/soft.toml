@@ -19,7 +19,8 @@ moss   = { hex = "#93c47f", from = "bloodletter app.css --good" }
 [surface]
 ground = "{color.panel}"
 raised = "{color.window}"
-inset = "{color.rule}"
+inset = "{color.line}"
+selected = "{color.wine}"
 
 [text]
 code = "{color.paper}"
@@ -28,6 +29,7 @@ code = "{color.paper}"
 focus = "{color.bright}"
 
 [selection]
+background = "{color.plum}"
 on_solid = "{color.black}"
 
 [syntax]

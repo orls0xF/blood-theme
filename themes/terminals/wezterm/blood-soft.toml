@@ -12,22 +12,22 @@ cursor_fg = "#131211"
 selection_bg = "#e8324c"
 selection_fg = "#0a0a0a"
 ansi = [
-    "#2c2d34",
-    "#f46e73",
-    "#7dcfa1",
-    "#edc478",
-    "#84b0f0",
-    "#d394d6",
-    "#85cfda",
-    "#c6c7cb",
+    "#2c2b2a",
+    "#e8324c",
+    "#93c47f",
+    "#e0cd9a",
+    "#b5aca4",
+    "#ff4258",
+    "#a2a2a2",
+    "#e3e1dd",
 ]
 brights = [
-    "#80838c",
-    "#fc9192",
-    "#97e5b8",
-    "#fada99",
-    "#a2c6fb",
-    "#e4afe6",
-    "#a5e4ee",
-    "#f1f2f4",
+    "#686868",
+    "#ff4258",
+    "#93c47f",
+    "#e0cd9a",
+    "#b5aca4",
+    "#ff4258",
+    "#a2a2a2",
+    "#ffffff",
 ]
