@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  <a href="themes/README.md"><b>Install</b></a> &nbsp;·&nbsp;
+  <a href="#install"><b>Install</b></a> &nbsp;·&nbsp;
   <a href="#themes">Themes</a> &nbsp;·&nbsp;
   <a href="#apps">Apps</a> &nbsp;·&nbsp;
   <a href="CONTRIBUTING.md">Add an app</a>
@@ -21,6 +21,35 @@
 <p align="center">
   <img src="film/same-blood.webp" width="100%" alt="A drop of blood falls on Zed, T3 Code, Claude Code and Ghostty. Each one turns from grey to the colors of the theme.">
 </p>
+
+## Install
+
+### With an agent
+
+Paste this into Claude Code, Codex, opencode or any other coding agent:
+
+```text
+Install the Blood theme from https://github.com/orls0xF/blood-theme on this computer.
+
+1. Read themes/README.md in that repository. It says where the files go for each app.
+2. Check which of those apps I have, then ask me which ones to theme and which variant I want:
+   Dark, Black, Soft or Light.
+3. Copy the files and select the theme in each app. Change only the theme setting and leave the rest
+   of my config as it is.
+4. Tell me which files you changed, and what I still have to do by hand.
+```
+
+### By hand
+
+[themes/README.md](themes/README.md) has one line for each app. For Ghostty, for example:
+
+```sh
+git clone https://github.com/orls0xF/blood-theme
+mkdir -p ~/.config/ghostty/themes
+cp blood-theme/themes/terminals/ghostty/blood-* ~/.config/ghostty/themes/
+```
+
+Then put `theme = blood-dark` in the Ghostty config.
 
 ## Themes
 
@@ -39,16 +68,6 @@
 | **[Editors](themes/README.md#editors)** | Cursor, Neovim, Sublime Text, VS Code, VSCodium, Windsurf, Zed |
 | **[Terminals](themes/README.md#terminals)** | Alacritty, Ghostty, iTerm2, kitty, Warp, WezTerm, Windows Terminal |
 | **[Tools](themes/README.md#editors)** | bat, delta, tree-sitter CLI |
-
-Every app has its own files and one line on how to install them. For Ghostty, for example:
-
-```sh
-git clone https://github.com/orls0xF/blood-theme
-mkdir -p ~/.config/ghostty/themes
-cp blood-theme/themes/terminals/ghostty/blood-* ~/.config/ghostty/themes/
-```
-
-Then put `theme = blood-dark` in the Ghostty config.
 
 ## How it works
 
