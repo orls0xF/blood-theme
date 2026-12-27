@@ -4,7 +4,7 @@ verify = [["pipx", "run", "check-jsonschema==0.40.0", "--schemafile", "https://z
 
 [[app]]
 name = "Zed"
-install = "Copy themes/{{family.id}}.json to ~/.config/zed/themes, then `theme selector: toggle`"
+install = "Coming to the Zed extensions ([waiting for approval](https://github.com/zed-industries/extensions/pull/8802)). Until then: copy themes/{{family.id}}.json to ~/.config/zed/themes, then `theme selector: toggle`"
 
 [[keys]]
 file = "themes/{{family.id}}.json"

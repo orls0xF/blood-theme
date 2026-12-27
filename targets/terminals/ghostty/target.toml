@@ -3,4 +3,4 @@ verify = [["ghostty", "+validate-config", "--config-file={{out}}/{{id}}"]]
 
 [[app]]
 name = "Ghostty"
-install = "Copy the {{family.id}}-* files to ~/.config/ghostty/themes, then set `theme = {{family.id}}-dark`"
+install = "Coming to the themes built into Ghostty ([waiting for approval](https://github.com/mbadolato/iTerm2-Color-Schemes/pull/980)). Until then: copy the {{family.id}}-* files to ~/.config/ghostty/themes, then set `theme = {{family.id}}-dark`"

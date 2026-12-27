@@ -57,14 +57,14 @@ Get the files with `git clone https://github.com/orls0xF/blood-theme`, then find
 | [tree-sitter CLI](themes/editors/tree-sitter) | Put the `theme` object of a blood-* file in ~/.config/tree-sitter/config.json |
 | [VS Code](themes/editors/vscode) | Run `code --install-extension orls0xF.blood-theme`, or search Blood Theme in Extensions, then Preferences: Color Theme |
 | [Cursor, Windsurf, VSCodium](themes/editors/vscode) | Download theme.vsix from the [latest release](https://github.com/orls0xF/blood-theme/releases/latest), then Extensions: Install from VSIX |
-| [Zed](themes/editors/zed) | Copy themes/blood.json to ~/.config/zed/themes, then `theme selector: toggle` |
+| [Zed](themes/editors/zed) | Coming to the Zed extensions ([waiting for approval](https://github.com/zed-industries/extensions/pull/8802)). Until then: copy themes/blood.json to ~/.config/zed/themes, then `theme selector: toggle` |
 
 #### Terminals
 
 | App | How to install |
 |---|---|
 | [Alacritty](themes/terminals/alacritty) | Copy the blood-* files to ~/.config/alacritty, then set `general.import = ["~/.config/alacritty/blood-dark.toml"]` in alacritty.toml |
-| [Ghostty](themes/terminals/ghostty) | Copy the blood-* files to ~/.config/ghostty/themes, then set `theme = blood-dark` |
+| [Ghostty](themes/terminals/ghostty) | Coming to the themes built into Ghostty ([waiting for approval](https://github.com/mbadolato/iTerm2-Color-Schemes/pull/980)). Until then: copy the blood-* files to ~/.config/ghostty/themes, then set `theme = blood-dark` |
 | [iTerm2](themes/terminals/iterm2) | Settings > Profiles > Colors > Color Presets > Import, choose a blood-* file, then pick it in the same menu |
 | [kitty](themes/terminals/kitty) | Copy the blood-* files to ~/.config/kitty/themes, then run `kitten themes` and pick Blood Dark |
 | [Warp](themes/terminals/warp) | Copy the blood-* files to ~/.warp/themes (macOS) or ~/.local/share/warp-terminal/themes (Linux), then Settings > Appearance > Themes |
