@@ -29,14 +29,8 @@
 Paste this into Claude Code, Codex, opencode or any other coding agent:
 
 ```text
-Install the Blood theme from https://github.com/orls0xF/blood-theme on this computer.
-
-1. Read themes/README.md in that repository. It says where the files go for each app.
-2. Check which of those apps I have, then ask me which ones to theme and which variant I want:
-   Dark, Black, Soft or Light.
-3. Copy the files and select the theme in each app. Change only the theme setting and leave the rest
-   of my config as it is.
-4. Tell me which files you changed, and what I still have to do by hand.
+Install the Blood theme for my apps: https://github.com/orls0xF/blood-theme
+Follow themes/README.md and ask me which apps and which variant I want.
 ```
 
 ### By hand
