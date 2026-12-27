@@ -8,7 +8,7 @@
 <p align="center"><b>Same blood. Every app.</b></p>
 
 <p align="center">
-  The look of <a href="https://blood-lang.org">blood-lang.org</a> for your editor, your terminal and your agents.
+  The original look of the <a href="https://blood-lang.org">Blood</a> language, for your editor, your terminal and your agents.
 </p>
 
 <p align="center">
@@ -50,9 +50,9 @@ Then put `theme = blood-dark` in the Ghostty config.
 | | |
 |---|---|
 | ![Blood Dark](images/blood-dark.svg) | ![Blood Black](images/blood-black.svg) |
-| **Blood Dark**: the look of the website | **Blood Black**: the same on `#000000`, for OLED screens |
+| **Blood Dark**: the original Blood look | **Blood Black**: the same look on pure black, for OLED screens |
 | ![Blood Soft](images/blood-soft.svg) | ![Blood Light](images/blood-light.svg) |
-| **Blood Soft**: more contrast, with lighter text | **Blood Light**: Dark turned over, on white |
+| **Blood Soft**: the same look with more contrast | **Blood Light**: the same look on white |
 
 ## Apps
 
@@ -79,12 +79,13 @@ It refuses a palette whose text is too hard to read.
 
 ## Credits
 
-Dark and Black use only the colors of [blood-lang.org](https://blood-lang.org). Black sets them on `#000000`.
-Soft and Light start from the same colors. Where one has to be lighter or darker, the engine computes it
-([src/derive.blood](src/derive.blood)): the hue stays the same in [Oklab](https://bottosson.github.io/posts/oklab/),
-a color space by Björn Ottosson, and the lightness follows the contrast ratio of
-[WCAG](https://www.w3.org/WAI/WCAG21/Understanding/contrast-minimum.html). Soft has 1.27 times the contrast of Dark in
-those colors, which brings the faintest text to 4.5, the WCAG minimum. Light has the contrast of Dark.
+The colors come from [blood-lang.org](https://blood-lang.org). Dark and Black use them as they are, Black on a pure
+black background.
+
+Soft and Light make some of them lighter or darker, so that they stay easy to read. The engine computes those
+([src/derive.blood](src/derive.blood)). It keeps the hue, using the [Oklab](https://bottosson.github.io/posts/oklab/)
+color space by Björn Ottosson, and sets the lightness by the
+[WCAG contrast ratio](https://www.w3.org/WAI/WCAG21/Understanding/contrast-minimum.html).
 
 The code is under the [MIT license](LICENSE).
 
