@@ -7,32 +7,67 @@
 
 <p align="center"><b>Same blood. Every app.</b></p>
 
-> **Unofficial.** A community project, not made, endorsed or supported by Anomaly or the Blood project.
+<p align="center">
+  The look of <a href="https://blood-lang.org">blood-lang.org</a> for your editor, your terminal and your agents.
+</p>
 
-Color themes that look like [blood-lang.org](https://blood-lang.org), for every editor
-[Blood supports](https://github.com/anomalyco/blood/tree/dev/editors), for terminals such as Ghostty, and for coding agents such as T3 Code.
+<p align="center">
+  <a href="themes/README.md"><b>Install</b></a> &nbsp;·&nbsp;
+  <a href="#themes">Themes</a> &nbsp;·&nbsp;
+  <a href="#apps">Apps</a> &nbsp;·&nbsp;
+  <a href="CONTRIBUTING.md">Add an app</a>
+</p>
 
-**[Install](themes/README.md)**: every app, its files, and how to select the theme.
+<p align="center">
+  <img src="film/same-blood.webp" width="100%" alt="A drop of blood falls on Zed, T3 Code, Claude Code and Ghostty. Each one turns from grey to the colors of the theme.">
+</p>
+
+## Themes
 
 | | |
 |---|---|
 | ![Blood Dark](images/blood-dark.svg) | ![Blood Black](images/blood-black.svg) |
+| **Blood Dark**: the look of the website | **Blood Black**: the same on `#000000`, for OLED screens |
 | ![Blood Soft](images/blood-soft.svg) | ![Blood Light](images/blood-light.svg) |
+| **Blood Soft**: brighter text on a lighter background, for long sessions | **Blood Light**: for daylight |
 
-| Theme | For | Colors from |
-|---|---|---|
-| Blood Dark | The look of the website | The website and the [Blood repository](https://github.com/anomalyco/blood) |
-| Blood Black | OLED screens: the background is `#000000` | Blood Dark, on pure black |
-| Blood Soft | Long sessions: brighter text on a lighter background | The dark mode of [Bloodletter](https://github.com/aewing/bloodletter), also a community project |
-| Blood Light | Daylight. The website has no light mode | Bloodletter's light mode and Blood's light terminal |
+## Apps
+
+| | |
+|---|---|
+| **[Agents](themes/README.md#agents)** | Claude Code, Codex CLI, Kilo CLI, opencode, Pi, T3 Code |
+| **[Editors](themes/README.md#editors)** | Cursor, Neovim, Sublime Text, VS Code, VSCodium, Windsurf, Zed |
+| **[Terminals](themes/README.md#terminals)** | Alacritty, Ghostty, iTerm2, kitty, Warp, WezTerm, Windows Terminal |
+| **[Tools](themes/README.md#editors)** | bat, delta, tree-sitter CLI |
+
+Every app has its own files and one line on how to install them. For Ghostty, for example:
+
+```sh
+git clone https://github.com/orls0xF/blood-theme
+mkdir -p ~/.config/ghostty/themes
+cp blood-theme/themes/terminals/ghostty/blood-* ~/.config/ghostty/themes/
+```
+
+Then put `theme = blood-dark` in the Ghostty config.
 
 ## How it works
+
+Every color is written once and has a role, such as `syntax.keyword` or `surface.selected`. A small engine
+in [Blood](https://github.com/anomalyco/blood) puts the roles into each app's own file, so all apps change together.
+It refuses a palette whose text is too hard to read.
 
 | Folder | What it holds |
 |---|---|
 | [spec/](spec) | The design: roles, the colors that fill them, and which piece of code gets which role |
 | [targets/](targets) | One folder per theme format: the app's own file with role names where the colors go |
-| [src/](src) | The engine that combines the two, in [Blood](https://github.com/anomalyco/blood) |
+| [src/](src) | The engine that combines the two |
 | [themes/](themes), [colors/](colors), [images/](images) | The result. Generated, never edited |
+| [film/](film) | The film above, also written in Blood |
 
-To change a color or add an app, see [CONTRIBUTING.md](CONTRIBUTING.md).
+## Credits
+
+Dark and Black take their colors from the [Blood](https://github.com/anomalyco/blood) website and repository.
+Soft and Light come from [Bloodletter](https://github.com/aewing/bloodletter), a community project, and Light also
+from Blood's light terminal. The code is under the [MIT license](LICENSE).
+
+This is a community project. It is not made, endorsed or supported by Anomaly or the Blood project.

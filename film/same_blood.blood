@@ -1,0 +1,1073 @@
+/// Same Blood. The launch film of blood-theme: one drop of blood, and every app comes alive in its own way.
+/// Zed bleeds from the top, T3 Code from the button that sends, Claude Code from its cursor, Ghostty fills
+/// like a glass; then the drop meets the pool, and one heartbeat wakes nine apps.
+/// 96 BPM. 960 x 540 points. Needs the OpenMono fonts and the pictures made by `splash.blood`.
+namespace bloodshot.same_blood
+
+priv const REG: u8 = 16u8
+priv const BOLD: u8 = 17u8
+priv const HEAVY: u8 = 18u8
+priv const SANS: u8 = ui.FACE_REGULAR
+priv const SANS_BOLD: u8 = ui.FACE_BOLD
+/// The engine draws nothing smaller than 6 pt.
+priv const PT: f32 = 6.0
+priv const CELL: f32 = 3.6
+priv const LEAD: f32 = 8.0
+priv const WIN_W: f32 = 280.0
+priv const WIN_H: f32 = 132.0
+
+/// The big windows, and how far apart they hang.
+priv const APP_X: f32 = 60.0
+priv const APP_Y: f32 = 42.0
+priv const APP_W: f32 = 840.0
+priv const APP_H: f32 = 456.0
+priv const APP_STEP: f32 = 610.0
+
+// ── Clock ──────────────────────────────────────────────────────────────────────────────────────
+
+priv const CUT_APPS: f64 = 6.0
+/// When the blood reaches each app.
+priv const HITS: [f64; 4] = [8.0, 12.0, 16.0, 20.0]
+priv const CUT_CLAUDE: f64 = 16.0
+priv const CUT_SPLASH: f64 = 23.2
+priv const CUT_WALL: f64 = 26.0
+priv const CUT_TYPE: f64 = 30.0
+priv const CUT_LOGO: f64 = 33.0
+/// The picture cuts a little before the first bar lands, so that it is seen falling.
+priv const SEE_LOGO: f64 = 32.72
+priv const END: f64 = 43.0
+
+/// Beats are counted from 1: then what lands on 8, 12, 16 ... is the first beat of a bar.
+priv fn at(beat: f64) -> u64 { bloodshot.sec((beat - 1.0) * 0.625) }
+priv fn span(beats: f64) -> u64 { bloodshot.sec(beats * 0.625) }
+priv fn beat_at(t: u64) -> f64 { bloodshot.secs(t).to_f64() / 0.625 + 1.0 }
+priv fn go(t: u64, from: f64, beats: f64) -> f32 { bloodshot.ramp(t, at(from), span(beats)) }
+priv fn out3(u: f32) -> f32 { let v = 1.0 - u; 1.0 - v * v * v }
+priv fn mix(a: ui.Color, b: ui.Color, u: f32) -> ui.Color { ui.Color { r: lerp(a.r, b.r, u), g: lerp(a.g, b.g, u), b: lerp(a.b, b.b, u), a: lerp(a.a, b.a, u) } }
+priv fn lerp(a: f32, b: f32, u: f32) -> f32 { a + (b - a) * u }
+
+// ── Color ──────────────────────────────────────────────────────────────────────────────────────
+
+priv fn hex(rgb: u32) -> ui.Color {
+    ui.Color.srgb(((rgb >> 16) & 255).to_u8(), ((rgb >> 8) & 255).to_u8(), (rgb & 255).to_u8(), 1.0)
+}
+
+/// A role in the app's own lifeless colors and in Blood Dark.
+priv fn ink(role: u8, alive: bool) -> ui.Color {
+    let (dull, dark): (u32, u32) = match role {
+        'k' => (0x9a9da4, 0xdc1f3a)
+        't' => (0x83868d, 0xa8a195)
+        'f' => (0xb2b5bb, 0xffffff)
+        's' => (0x7b7e85, 0xd1bc8c)
+        'p' => (0x5b5e64, 0x686868)
+        'o' => (0xa0a3a9, 0xe3e1dd)
+        'w' => (0xb8bbc1, 0xf2f2f2)
+        'h' => (0x8a8d93, 0xa2a2a2)
+        'd' => (0x6b6e74, 0x898989)
+        'a' => (0xa4a7ad, 0xff4258)
+        'g' => (0x8f9298, 0x7dcfa1)
+        'r' => (0x7e8187, 0xf46e73)
+        'b' => (0x84878d, 0x84b0f0)
+        'y' => (0x94979d, 0xedc478)
+        'm' => (0x888b91, 0xd394d6)
+        'c' => (0x8a8d93, 0x85cfda)
+        'K' => (0x17181b, 0x0a0a0a)
+        // Surfaces.
+        '0' => (0x1d1e21, 0x0a0a0a)
+        '1' => (0x25262a, 0x131211)
+        '2' => (0x33353a, 0x36171f)
+        '3' => (0x34363b, 0x262626)
+        '4' => (0x6a6d74, 0xdc1f3a)
+        '5' => (0x2b2d31, 0x1a2016)
+        '6' => (0x2b2d31, 0x240d10)
+        '7' => (0x45474d, 0x343230)
+        _ => (0x0c0c0e, 0x040404)
+    }
+    hex(if alive { dark } else { dull })
+}
+
+// ── What is on the screens ─────────────────────────────────────────────────────────────────────
+
+priv struct Run { x: f32, y: f32, text: str, role: u8, face: u8, pt: f32 }
+@derive(Copy)
+priv struct Block { x: f32, y: f32, w: f32, h: f32, role: u8, radius: f32 }
+/// A window. Blocks lie under the runs, in order.
+priv struct Win { name: str, x: f32, y: f32, w: f32, h: f32, radius: f32, runs: Vec<Run>, blocks: Vec<Block> }
+
+/// Lines of `~r`-tagged OpenMono runs: `~k` switches to role k, `~!k` to bold k.
+priv fn mono(mut w: Win, x: f32, top: f32, pt: f32, lead: f32, text: str) {
+    let row: u64 = 0
+    for line in text.lines() {
+        let col: u64 = 0
+        let first = true
+        for part in line.split("~") {
+            if first { first = false; continue }
+            let bold = part.starts_with("!")
+            let skip: u64 = if bold { 1 } else { 0 }
+            let bytes: [u8] = part
+            let role = bytes[skip]
+            let body = part[skip + 1..part.len()].clone()
+            let gap: u64 = 0
+            let raw: [u8] = body
+            while gap < body.len() && raw[gap] == ' ' { gap += 1 }
+            let shown = body[gap..body.len()].clone()
+            if !shown.trim().is_empty() {
+                w.runs.push(Run { x: x + (col + gap).to_f32() * pt * 0.6, y: top + row.to_f32() * lead, text: shown, role, face: if bold { BOLD } else { REG }, pt })
+            }
+            col += body.grapheme_count()
+        }
+        row += 1
+    }
+}
+priv fn page(mut w: Win, x: f32, top: f32, text: str) { mono(mut w, x, top, PT, LEAD, text) }
+/// One line of interface text.
+priv fn say(mut w: Win, x: f32, y: f32, pt: f32, role: u8, face: u8, text: str) { w.runs.push(Run { x, y, text: text.clone(), role, face, pt }) }
+priv fn fill(mut w: Win, x: f32, y: f32, width: f32, h: f32, role: u8, radius: f32) { w.blocks.push(Block { x, y, w: width, h, role, radius }) }
+
+priv fn app(name: str, slot: u64, title: str) -> Win {
+    let w = Win { name: name.clone(), x: APP_X, y: APP_Y + slot.to_f32() * APP_STEP, w: APP_W, h: APP_H, radius: 10.0, runs: [], blocks: [] }
+    for i in 0..3 { fill(mut w, 15.0 + i.to_f32() * 18.0, 12.0, 11.0, 11.0, '7', 5.5) }
+    say(mut w, 82.0, 9.5, 12.5, 'h', SANS, title)
+    w
+}
+
+/// The four big ones, close enough to the real apps to be known at a glance.
+priv fn apps() -> Vec<Win> {
+    let zed = app("Zed", 0, "blood-theme")
+    fill(mut zed, 0.0, 35.0, APP_W, 0.8, '3', 0.0)
+    fill(mut zed, 184.0, 35.0, 0.8, 397.0, '3', 0.0)
+    fill(mut zed, 184.0, 66.0, APP_W - 184.0, 0.8, '3', 0.0)
+    fill(mut zed, 310.0, 35.0, 0.8, 31.0, '3', 0.0)
+    fill(mut zed, 0.0, 432.0, APP_W, 0.8, '3', 0.0)
+    fill(mut zed, 6.0, 152.0, 172.0, 22.0, '2', 4.0)
+    let tree: [(str, f32, u8); 13] = [
+        ("blood-theme", 0.0, 'w'), ("colors", 14.0, 'h'), ("spec", 14.0, 'h'), ("src", 14.0, 'h'), ("color.blood", 28.0, 'h')
+        ("same.blood", 28.0, 'w'), ("spec.blood", 28.0, 'h'), ("target.blood", 28.0, 'h'), ("targets", 14.0, 'h'), ("themes", 14.0, 'h')
+        ("LICENSE", 14.0, 'h'), ("package.blood", 14.0, 'h'), ("README.md", 14.0, 'h')
+    ]
+    for i in 0..13 { say(mut zed, 16.0 + tree[i].1, 45.0 + i.to_f32() * 22.0, 12.5, tree[i].2, SANS, tree[i].0) }
+    say(mut zed, 204.0, 42.5, 12.5, 'w', SANS, "same.blood")
+    say(mut zed, 326.0, 42.5, 12.5, 'd', SANS, "roles.toml")
+    mono(mut zed, 200.0, 78.0, 13.5, 23.5, "~d 1\n~d 2\n~d 3\n~d 4\n~d 5\n~d 6\n~d 7\n~d 8\n~d 9\n~d10\n~d11\n~d12\n~d13\n~d14\n~d15")
+    mono(mut zed, 238.0, 78.0, 13.5, 23.5, "~p/// One palette. Every app that can read it.\n~knamespace ~otheme\n\n~f@derive~p(~tCopy~p, ~tEq~p)\n~kpub struct ~tBlood ~p{ ~kpub ~ored~p: ~tColor~p, ~kpub ~oground~p: ~tColor ~p}\n\n~kpub fn ~ftransfuse~p(~oapps~p: ~tVec~p<~tApp~p>, ~oblood~p: ~tBlood~p) ~kfails ~p{ ~tFault ~p} {\n~o    ~kfor ~oapp ~kin ~oapps ~p{\n~o        ~kif ~oapp~p.~fpulse~p() == ~s0 ~p{ ~kfail ~tFault~p.~fat~p(~oapp~p.~oname~p, ~s\"no color\"~p) }\n~o        ~oapp~p.~ffill~p(~oblood~p.~ored~p, ~oblood~p.~oground~p)~p?\n~o        ~fprint~p(~s\"$${app.name} is alive\"~p)\n~o    ~p}\n~p}\n\n~kpub const ~tRED~p: ~tstr ~p= ~s\"#dc1f3a\"")
+    say(mut zed, 14.0, 436.5, 11.5, 'h', SANS, "main")
+    say(mut zed, 750.0, 436.5, 11.5, 'h', SANS, "7:14   Blood")
+
+    let t3 = app("T3 Code", 1, "")
+    fill(mut t3, 214.0, 0.0, 0.8, APP_H, '3', 0.0)
+    fill(mut t3, 214.0, 41.0, APP_W - 214.0, 0.8, '3', 0.0)
+    fill(mut t3, 10.0, 46.0, 194.0, 27.0, '1', 7.0)
+    say(mut t3, 22.0, 51.0, 12.5, 'd', SANS, "Search")
+    fill(mut t3, 10.0, 103.0, 194.0, 40.0, '2', 7.0)
+    let rows: [(str, str, f32); 5] = [("Same blood for Ghostty", "now", 103.0), ("Add a black theme", "2h", 147.0), ("Draw the logo", "5h", 191.0), ("Fix the login page", "1d", 263.0), ("Faster start", "3d", 307.0)]
+    say(mut t3, 14.0, 82.0, 11.0, 'd', SANS, "blood-theme")
+    say(mut t3, 14.0, 242.0, 11.0, 'd', SANS, "website")
+    for i in 0..5 {
+        say(mut t3, 20.0, rows[i].2 + 4.5, 12.0, if i == 0 { 'w' } else { 'h' }, SANS, rows[i].0)
+        say(mut t3, 20.0, rows[i].2 + 21.0, 10.5, 'd', SANS, rows[i].1)
+    }
+    say(mut t3, 234.0, 11.0, 13.5, 'w', SANS, "Same blood for Ghostty")
+    fill(mut t3, 748.0, 8.0, 78.0, 25.0, '1', 7.0)
+    say(mut t3, 761.0, 12.5, 12.0, 'w', SANS, "Commit")
+    fill(mut t3, 578.0, 58.0, 240.0, 36.0, '2', 14.0)
+    say(mut t3, 596.0, 67.0, 13.5, 'w', SANS, "Give my terminal the same blood")
+    say(mut t3, 238.0, 110.0, 12.0, 'd', SANS, "Worked for 12s")
+    say(mut t3, 238.0, 136.0, 13.5, 'w', SANS, "Done. One palette now feeds both files. The roles are in")
+    say(mut t3, 592.0, 136.0, 13.5, 'a', SANS, "roles.toml")
+    fill(mut t3, 238.0, 170.0, 580.0, 160.0, '3', 9.0)
+    fill(mut t3, 238.8, 170.8, 578.4, 158.4, '1', 8.4)
+    fill(mut t3, 238.0, 198.0, 580.0, 0.8, '3', 0.0)
+    fill(mut t3, 238.8, 253.0, 578.4, 23.0, '6', 0.0)
+    fill(mut t3, 238.8, 276.0, 578.4, 23.0, '5', 0.0)
+    mono(mut t3, 252.0, 176.0, 12.0, 23.0, "~hthemes/terminals/ghostty/blood-dark    ~g+1 ~r-1")
+    mono(mut t3, 252.0, 210.0, 12.5, 23.0, "~d  ~obackground           ~p= ~s#0a0a0a\n~d  ~ocursor-color         ~p= ~s#ff4258\n~r- ~oselection-background ~p= ~s#8b8e95\n~g+ ~oselection-background ~p= ~s#dc1f3a\n~d  ~oselection-foreground ~p= ~s#ffffff")
+    fill(mut t3, 238.0, 356.0, 580.0, 82.0, '7', 14.0)
+    fill(mut t3, 238.8, 356.8, 578.4, 80.4, '1', 13.2)
+    say(mut t3, 254.0, 368.0, 13.5, 'd', SANS, "Ask for follow-up changes")
+    say(mut t3, 254.0, 409.0, 12.0, 'h', SANS, "Opus")
+    say(mut t3, 300.0, 409.0, 12.0, 'd', SANS, "High")
+    fill(mut t3, 782.0, 402.0, 27.0, 27.0, '4', 13.5)
+    say(mut t3, 790.0, 405.0, 15.0, 'K', SANS_BOLD, "\u{2191}")
+
+    let claude = app("Claude Code", 2, "claude")
+    fill(mut claude, 0.0, 35.0, APP_W, 0.8, '3', 0.0)
+    fill(mut claude, 18.0, 48.0, 390.0, 66.0, '4', 7.0)
+    fill(mut claude, 19.2, 49.2, 387.6, 63.6, '0', 5.8)
+    mono(mut claude, 34.0, 58.0, 14.0, 23.0, "~!a* ~wWelcome to ~!wClaude Code\n~d  blood-theme")
+    fill(mut claude, 18.0, 130.0, 804.0, 25.0, '2', 0.0)
+    mono(mut claude, 26.0, 133.5, 14.0, 23.0, "~h> ~wadd a theme for my terminal")
+    mono(mut claude, 26.0, 170.0, 14.0, 23.0, "~o  I'll reuse the roles that already exist.\n\n~g  ~!wRead~o(spec/roles.toml)\n~d    121 lines\n\n~g  ~!wWrite~o(targets/terminals/kitty/{{id}}.conf)")
+    for i in 0..3 { fill(mut claude, 27.0, 174.5 + i.to_f32() * 46.0 + (if i == 2 { 23.0f32 } else { 0.0 }), 8.0, 8.0, if i == 0 { 'o' } else { 'g' }, 4.0) }
+    fill(mut claude, 50.0, 310.0, 772.0, 46.0, '5', 0.0)
+    mono(mut claude, 58.0, 313.5, 14.0, 23.0, "~d1 ~g+ ~oforeground {{text.primary}}\n~d2 ~g+ ~obackground {{surface.ground}}")
+    fill(mut claude, 18.0, 376.0, 804.0, 0.8, '7', 0.0)
+    fill(mut claude, 18.0, 412.0, 804.0, 0.8, '7', 0.0)
+    mono(mut claude, 26.0, 385.0, 14.0, 23.0, "~w>")
+    fill(mut claude, 43.0, 386.0, 8.4, 17.0, 'a', 0.0)
+    mono(mut claude, 26.0, 421.0, 13.0, 23.0, "~d? for shortcuts")
+
+    let ghost = app("Ghostty", 3, "blood-theme")
+    fill(mut ghost, 0.0, 35.0, APP_W, 0.8, '3', 0.0)
+    fill(mut ghost, 474.0, 35.0, 0.8, APP_H - 35.0, '3', 0.0)
+    mono(mut ghost, 20.0, 50.0, 13.5, 22.0, "~a\u{276f} ~wblood test\n~gok ~opicked=11 ~gpassed=11 ~ofailed=0\n\n~a\u{276f} ~wblood run -- build\n~dchanged ~othemes/terminals/ghostty\n~dchanged ~othemes/editors/zed\n\n~a\u{276f} ~wls\n~bspec  src  targets  themes  colors\n~oLICENSE  README.md  ~cpackage.blood\n\n~a\u{276f} ~wgit diff --stat\n~odark.toml  ~d| ~o 4 ~g++~r--\n~oREADME.md  ~d| ~o12 ~g++++++++~r----\n\n~a\u{276f}")
+    fill(mut ghost, 37.0, 381.0, 8.1, 16.5, 'a', 0.0)
+    mono(mut ghost, 492.0, 50.0, 13.5, 22.0, "~wcpu ~d8 cores")
+    for i in 0..22 {
+        let h = 14.0 + 74.0 * (0.5 + 0.5 * std.f32.sin(i.to_f32() * 0.7)) * (0.6 + 0.4 * std.f32.sin(i.to_f32() * 2.3 + 1.0))
+        let role: u8 = if h > 72.0 { 'r' } else if h > 48.0 { 'y' } else { 'g' }
+        fill(mut ghost, 492.0 + i.to_f32() * 15.0, 172.0 - h, 11.0, h, role, 1.5)
+    }
+    mono(mut ghost, 492.0, 192.0, 13.5, 22.0, "~d PID  CPU%   MEM  COMMAND\n~o 412  ~r38.2  ~o412M  ~wblood\n~o 977  ~y12.7  ~o206M  ~wghostty\n~o1024   ~g4.1  ~o188M  ~wzed\n~o1311   ~g0.9   ~o64M  ~wnvim")
+    let ansi: [u8; 8] = ['7', 'r', 'g', 'y', 'b', 'm', 'c', 'o']
+    for i in 0..8 { fill(mut ghost, 492.0 + i.to_f32() * 41.0, 352.0, 36.0, 48.0, ansi[i], 3.0) }
+    [move zed, move t3, move claude, move ghost]
+}
+
+priv fn window(name: str, slot: u64, tab: str) -> Win {
+    let x = 36.0 + (slot % 3).to_f32() * 304.0
+    let y = 34.0 + (slot / 3).to_f32() * 162.0
+    let w = Win { name: name.clone(), x, y, w: WIN_W, h: WIN_H, radius: 4.0, runs: [], blocks: [] }
+    fill(mut w, 0.0, 10.7, WIN_W, 0.4, '3', 0.0)
+    page(mut w, 7.0, 2.2, tab)
+    w
+}
+
+priv fn walls() -> Vec<Win> {
+    let code = window("VS Code", 4, "~osame.blood  ~dtheme.toml  roles.toml")
+    code.blocks.push(Block { x: 0.0, y: 0.0, w: 47.0, h: 0.8, role: '4', radius: 0.0 })
+    page(mut code, 4.0, 15.0, "~d 1\n~d 2\n~d 3\n~d 4\n~d 5\n~d 6\n~d 7\n~d 8\n~d 9\n~d10\n~d11\n~d12\n~d13\n~d14")
+    page(mut code, 18.0, 15.0, "~p/// One palette. Every app that can read it.\n~knamespace~o theme\n\n~p@derive~p(~tCopy~p, ~tEq~p)\n~kpub struct ~tBlood ~p{ ~kpub ~ored~p: ~tColor~p, ~kpub ~oground~p: ~tColor ~p}\n\n~kpub fn ~ftransfuse~p(~oapps~p: ~tVec~p<~tApp~p>, ~oblood~p: ~tBlood~p) -> ~tu64 ~kfails ~p{ ~tFault ~p} {\n~o    ~klet ~oalive~p: ~tu64 ~p= ~s0\n~o    ~kfor ~oapp ~kin ~oapps ~p{\n~o        ~kif ~oapp~p.~fpulse~p() == ~s0 ~p{ ~kfail ~tFault~p.~fat~p(~oapp~p.~oname~p, ~s\"no color\"~p) }\n~o        ~oapp~p.~ffill~p(~oblood~p.~ored~p, ~oblood~p.~oground~p)~p?\n~o        ~oalive ~p+= ~s1\n~o    ~p}\n~o    ~oalive~p }")
+
+    let zed = window("Zed", 0, "~opalette.ts")
+    page(mut zed, 7.0, 15.0, "~kimport ~p{ ~oreadFile ~p} ~kfrom ~s\"node:fs/promises\"\n\n~kexport type ~tRole ~p= ~s\"keyword\" ~p| ~s\"string\" ~p| ~s\"type\"\n\n~kexport async function ~fload~p(~opath~p: ~tstring~p) {\n~o  ~kconst ~otext ~p= ~kawait ~freadFile~p(~opath~p, ~s\"utf8\"~p)\n~o  ~kconst ~ocolors ~p= ~kJSON~p.~fparse~p(~otext~p) ~kas ~tRecord~p<~tRole~p, ~tstring~p>\n~o  ~kfor ~p(~kconst ~p[~orole~p, ~ohex~p] ~kof ~tObject~p.~fentries~p(~ocolors~p)) {\n~o    ~kif ~p(!~ohex~p.~fstartsWith~p(~s\"#\"~p)) ~kthrow new ~tError~p(~orole~p)\n~o  ~p}\n~o  ~kreturn ~ocolors\n~p}")
+
+    let vim = window("Neovim", 1, "~oghostty.rs")
+    vim.blocks.push(Block { x: 0.0, y: 116.0, w: WIN_W, h: 8.4, role: '1', radius: 0.0 })
+    vim.blocks.push(Block { x: 0.0, y: 116.0, w: 31.3, h: 8.4, role: '4', radius: 0.0 })
+    page(mut vim, 7.0, 15.0, "~p#[derive(~tDebug~p, ~tClone~p)]\n~kpub struct ~tCell ~p{\n~o    ~kpub ~oglyph~p: ~tchar~p,\n~o    ~kpub ~oink~p: ~tRgb~p,\n~p}\n\n~kimpl ~tCell ~p{\n~o    ~kpub fn ~fpaint~p(&~kself~p, ~oout~p: &~kmut ~tVec~p<~tu8~p>) {\n~o        ~klet ~tRgb~p(~or~p, ~og~p, ~ob~p) = ~kself~p.~oink~p;\n~o        ~fwrite!~p(~oout~p, ~s\"\\x1b[38;2;{r};{g};{b}m\"~p).~funwrap~p();\n~o    ~p}\n~p}")
+    page(mut vim, 2.5, 116.8, "~!K NORMAL ~o  ghostty.rs                                      ~d9:17   utf-8")
+
+    let ghost = window("Ghostty", 5, "~oblood-theme")
+    page(mut ghost, 7.0, 15.0, "~a❯ ~wblood test\n~dquery-v2 test scope=workspace\n~gok ~olisted=0 picked=10 executed=10 ~gpassed=10 ~ofailed=0\n\n~a❯ ~wblood run -- build\n~dchanged ~othemes/terminals/ghostty/blood-dark\n~dchanged ~othemes/editors/zed/themes/blood.json\n\n~a❯ ~wgit diff --stat\n~ospec/palettes/dark.toml ~d| ~o 4 ~g++~r--\n~othemes/README.md        ~d| ~o12 ~g++++++++~r----\n\n~a❯ ~w")
+    ghost.blocks.push(Block { x: 14.2, y: 111.2, w: 3.6, h: 6.6, role: 'a', radius: 0.0 })
+
+    let t3 = window("T3 Code", 3, "~oMake every app bleed")
+    t3.blocks.push(Block { x: 132.0, y: 17.0, w: 138.0, h: 14.0, role: '2', radius: 3.0 })
+    t3.blocks.push(Block { x: 7.0, y: 61.0, w: 262.0, h: 36.0, role: '1', radius: 2.0 })
+    t3.blocks.push(Block { x: 7.0, y: 70.6, w: 262.0, h: 8.0, role: '6', radius: 0.0 })
+    t3.blocks.push(Block { x: 7.0, y: 78.6, w: 262.0, h: 8.0, role: '5', radius: 0.0 })
+    t3.blocks.push(Block { x: 7.0, y: 106.0, w: 262.0, h: 17.0, role: '1', radius: 3.0 })
+    t3.blocks.push(Block { x: 255.0, y: 109.5, w: 10.0, h: 10.0, role: '4', radius: 5.0 })
+    page(mut t3, 139.0, 20.6, "~wgive my terminal the same blood")
+    page(mut t3, 7.0, 38.0, "~oDone. One palette now feeds both files.\n~dRead roles.toml   Edited 2 files")
+    page(mut t3, 12.0, 63.2, "~dthemes/terminals/ghostty/blood-dark\n~r- ~oselection-background = ~s#8b8e95\n~g+ ~oselection-background = ~s#dc1f3a\n~d  palette = 1=#f46e73")
+    page(mut t3, 14.0, 111.2, "~dAsk for follow-up changes")
+
+    let claude = window("Claude Code", 2, "~oclaude")
+    claude.blocks.push(Block { x: 7.0, y: 102.0, w: 262.0, h: 0.4, role: '3', radius: 0.0 })
+    claude.blocks.push(Block { x: 7.0, y: 116.0, w: 262.0, h: 0.4, role: '3', radius: 0.0 })
+    page(mut claude, 7.0, 15.0, "~d> ~wadd a theme for my terminal\n\n~a● ~oI'll reuse the roles that already exist.\n\n~g● ~!wRead~o(spec/roles.toml)\n~d  └ 121 lines\n\n~g● ~!wWrite~o(targets/terminals/kitty/{{id}}.conf)\n~d  └ ~gforeground {{text.primary}}\n~d    ~gbackground {{surface.ground}}")
+    page(mut claude, 7.0, 106.0, "~a> ~w")
+
+    let sub = window("Sublime Text", 6, "~omain.go")
+    page(mut sub, 7.0, 15.0, "~kpackage ~omain\n\n~kimport ~p(\n~o    ~s\"fmt\"\n~o    ~s\"os\"\n~p)\n\n~kfunc ~fmain~p() {\n~o    ~oblood~p, ~oerr ~p:= ~oos~p.~fReadFile~p(~s\"blood-dark.tmTheme\"~p)\n~o    ~kif ~oerr ~p!= ~knil ~p{\n~o        ~fpanic~p(~oerr~p)\n~o    ~p}\n~o    ~ofmt~p.~fPrintln~p(~flen~p(~oblood~p), ~s\"bytes, still warm\"~p)\n~p}")
+
+    let kitty = window("kitty", 7, "~obtop")
+    for i in 0..26 {
+        let h = 6.0 + 26.0 * (0.5 + 0.5 * std.f32.sin(i.to_f32() * 0.7)) * (0.6 + 0.4 * std.f32.sin(i.to_f32() * 2.3 + 1.0))
+        let role: u8 = if h > 26.0 { 'r' } else if h > 17.0 { 'y' } else { 'g' }
+        kitty.blocks.push(Block { x: 7.0 + i.to_f32() * 10.1, y: 58.0 - h, w: 7.4, h, role, radius: 1.0 })
+    }
+    page(mut kitty, 7.0, 15.0, "~wcpu ~d8 cores")
+    page(mut kitty, 7.0, 66.0, "~d  PID  USER    CPU%   MEM   COMMAND\n~o  412  ~corls    ~r38.2   ~o412M  ~wblood test\n~o  977  ~corls    ~y12.7   ~o206M  ~wghostty\n~o 1024  ~corls     ~g4.1   ~o188M  ~wzed\n~o 1311  ~corls     ~g0.9    ~o64M  ~wnvim\n~o 2048  ~droot     ~g0.2    ~o12M  ~wlaunchd")
+
+    let wez = window("WezTerm", 8, "~oblood-dark")
+    page(mut wez, 7.0, 15.0, "~a❯ ~wls\n~bspec~o  ~bsrc~o  ~btargets~o  ~bthemes~o  ~bcolors\n~oLICENSE  README.md  ~cpackage.blood\n\n~a❯ ~wpalette")
+    let roles: [u8; 8] = ['3', 'r', 'g', 'y', 'b', 'm', 'c', 'o']
+    for i in 0..8 {
+        wez.blocks.push(Block { x: 7.0 + i.to_f32() * 33.0, y: 58.0, w: 31.0, h: 25.0, role: roles[i], radius: 1.5 })
+        wez.blocks.push(Block { x: 7.0 + i.to_f32() * 33.0, y: 86.0, w: 31.0, h: 25.0, role: roles[7 - i], radius: 1.5 })
+    }
+    [move code, move zed, move vim, move ghost, move t3, move claude, move sub, move kitty, move wez]
+}
+
+// ── Blood on glass ─────────────────────────────────────────────────────────────────────────────
+
+/// Blood that lands on the top edge of a rectangle at `from` and runs down it.
+@derive(Copy)
+priv struct Flow { x: f32, y: f32, w: f32, h: f32, radius: f32, from: f32, hit: f64, beats: f64, seed: f32 }
+
+/// How far down the sheet of blood has come at `x`, before its drips.
+priv fn Flow.sheet(f: Flow, x: f32, t: u64) -> (f32, f32) {
+    let since = (beat_at(t) - f.hit).to_f32()
+    // It spreads from where it landed, in a round front.
+    let away = (x - f.from) / f.w
+    let late = std.f32.sqrt(away * away + 0.03) - 0.173
+    let q = ui.clamp01((since - late * 0.55 - 0.05 * std.f32.sin(x * 0.012 + f.seed) * ui.clamp01(since)) / f.beats.to_f32())
+    (q, q * (0.42 + 0.58 * q) * (f.h + 170.0))
+}
+
+priv fn Flow.count(f: Flow) -> u64 { (f.w / 38.0).to_u64() }
+
+/// Drip `k`: its middle, half its width, and its full length.
+priv fn Flow.drip(f: Flow, k: u64) -> (f32, f32, f32) {
+    let s = f.seed + k.to_f32() * 7.31
+    let far = chance(s + 3.1)
+    ((k.to_f32() + 0.15 + 0.7 * chance(s)) / f.count().to_f32() * f.w, 3.6 + 4.2 * chance(s + 1.7), 14.0 + 150.0 * far * far)
+}
+
+/// At `x`, how far down the app is already alive, and how far down the blood is.
+priv fn Flow.edge(f: Flow, x: f32, t: u64) -> (f32, f32) {
+    let (q, base) = f.sheet(x, t)
+    if q <= 0.0 { return (0.0, 0.0) }
+    let drip: f32 = 0.0
+    let root: f32 = 0.0
+    let near = (x / f.w * f.count().to_f32()).to_u64()
+    for k in (if near > 1 { near - 2 } else { 0 })..(if near + 3 < f.count() { near + 3 } else { f.count() }) {
+        let (mid, half, long) = f.drip(k)
+        let u = (x - mid) / half
+        // A round-ended finger, and the skin it pulls down with it.
+        if u.abs() < 1.0 { drip = std.f32.max(drip, long - half * (1.0 - std.f32.sqrt(1.0 - u * u)) * 1.6) }
+        let v = u / 3.4
+        if v.abs() < 1.0 { root += std.f32.min(long * 0.16, 13.0) * (1.0 - v * v) * (1.0 - v * v) }
+    }
+    let grow = ui.clamp01(q * 2.6)
+    let wave = (3.0 * std.f32.sin(x * 0.021 + f.seed) + 1.5 * std.f32.sin(x * 0.067 + f.seed * 2.0)) * ui.clamp01(q * 4.0)
+    let low = base + wave + std.f32.max(root, drip) * grow
+    let high = base + wave - 11.0 + 0.4 * root * grow
+    (std.f32.max(0.0, std.f32.min(f.h, high)), std.f32.max(0.0, std.f32.min(f.h, low)))
+}
+
+/// The light that catches the long drips.
+priv fn Flow.shine(f: Flow, mut stage: bloodshot.Stage, t: u64) {
+    for k in 0..f.count() {
+        let (mid, half, long) = f.drip(k)
+        let (q, base) = f.sheet(mid, t)
+        let reach = long * ui.clamp01(q * 2.6)
+        if reach < 26.0 { continue }
+        let x = f.x + mid - half * 0.42
+        let top = base + 8.0
+        let end = base + reach - half * 1.5
+        if end > f.h - 3.0 || end < top + 4.0 { continue }
+        let c = hex(0xff8b98)
+        stage.tri(ui.engine.tri_inst(x - 0.7, f.y + end - 1.5, x + 0.7, f.y + end - 1.5, x, f.y + std.f32.max(top, end - 34.0), c, c, c, 0.75, ui.engine.NO_CLIP, 0u32))
+        stage.tri(ui.engine.tri_inst(x - 0.7, f.y + end - 1.5, x + 0.7, f.y + end - 1.5, x, f.y + end, c, c, c, 0.75, ui.engine.NO_CLIP, 0u32))
+    }
+}
+
+/// Where the rounded corners let the rectangle begin and end at `x`.
+priv fn Flow.corner(f: Flow, x: f32) -> f32 {
+    let near = std.f32.min(x, f.w - x)
+    if near >= f.radius { return 0.0 }
+    let d = f.radius - near
+    f.radius - std.f32.sqrt(std.f32.max(0.0, f.radius * f.radius - d * d))
+}
+
+priv fn Flow.on(f: Flow, t: u64) -> bool { t > at(f.hit) && t < at(f.hit + f.beats + 0.7) }
+
+/// The part that is alive (`wet: false`) or the blood itself, as strips a point and a half wide.
+priv fn Flow.paint(f: Flow, mut stage: bloodshot.Stage, t: u64, wet: bool) {
+    let step: f32 = 1.5
+    let cols = (f.w / step).to_u64()
+    let (high, low) = f.edge(0.0, t)
+    for i in 0..cols {
+        let x0 = i.to_f32() * step
+        let x1 = x0 + step
+        let (next_high, next_low) = f.edge(x1, t)
+        let c = std.f32.max(f.corner(x0), f.corner(x1))
+        let top0 = if wet { std.f32.max(c, high - 0.6) } else { 0.0 }
+        let top1 = if wet { std.f32.max(c, next_high - 0.6) } else { 0.0 }
+        let end0 = std.f32.min(if wet { low } else { high }, if wet { f.h - c } else { f.h })
+        let end1 = std.f32.min(if wet { next_low } else { next_high }, if wet { f.h - c } else { f.h })
+        if end0 > top0 + 0.01 || end1 > top1 + 0.01 {
+            let dark = if wet { hex(0xa5142b) } else { hex(0xffffff) }
+            let red = if wet { hex(0xdc1f3a) } else { hex(0xffffff) }
+            let (l, r) = (f.x + x0, f.x + x1)
+            stage.tri(ui.engine.tri_inst(l, f.y + top0, r, f.y + top1, l, f.y + end0, dark, dark, red, 1.0, ui.engine.NO_CLIP, 0u32))
+            stage.tri(ui.engine.tri_inst(r, f.y + top1, r, f.y + end1, l, f.y + end0, dark, red, red, 1.0, ui.engine.NO_CLIP, 0u32))
+        }
+        high = next_high
+        low = next_low
+    }
+}
+
+/// Where the send button of T3 Code is, from the corner of its window.
+priv const SEND: (f32, f32) = (795.5, 415.5)
+
+/// How far the splash from the send button has come: 0 to 1, fast and then slower.
+priv fn burst(t: u64) -> f32 { out3(go(t, HITS[1], 2.3)) }
+
+priv const BURSTS: u64 = 19
+/// A tongue of the splash: its direction, half its width, its length.
+priv fn finger(k: u64) -> (f32, f32, f32) {
+    let s = k.to_f32() * 5.13 + 2.0
+    let big = chance(s + 1.0)
+    (std.f32.TAU * (k.to_f32() + 0.8 * chance(s)) / BURSTS.to_f32(), 7.0 + 13.0 * big, (7.0 + 13.0 * big) * (0.8 + 2.4 * chance(s + 2.0)))
+}
+
+/// The edge of that splash in the direction `a`: where the app is alive to, and where the blood is.
+priv fn burst_edge(a: f32, t: u64) -> (f32, f32) {
+    let u = burst(t)
+    let reach = 930.0 * u
+    let lobes = 0.050 * std.f32.sin(a * 5.0 + 0.6) + 0.040 * std.f32.sin(a * 8.0 + 2.0) + 0.018 * std.f32.sin(a * 13.0 + 4.0)
+    // Round fingers run ahead of the front and are caught by it.
+    let fingers: f32 = 0.0
+    for k in 0..BURSTS {
+        let (mid, half, long) = finger(k)
+        // Its width is in points, so it stays a finger as the circle grows.
+        let v = (a - mid) * std.f32.max(reach, 30.0) / half
+        if v.abs() < 1.0 { fingers = std.f32.max(fingers, long * std.f32.sqrt(1.0 - v * v)) }
+        let w = v / 2.6
+        if w.abs() < 1.0 { fingers = std.f32.max(fingers, long * 0.22 * (1.0 - w * w) * (1.0 - w * w)) }
+    }
+    let arms = fingers * (1.0 - u) * ui.clamp01(u * 6.0)
+    let far = reach * (1.0 + lobes * (1.0 - 0.6 * u)) + arms
+    let thick = 4.5 + 15.0 * (1.0 - u) + 4.0 * std.f32.sin(a * 9.0 + 1.0) * (1.0 - u)
+    (std.f32.max(0.0, far - thick - arms) * ui.clamp01((reach - 90.0) / 90.0), far)
+}
+
+priv fn point(a: f32, r: f32) -> (f32, f32) { (std.f32.cos(a) * r, std.f32.sin(a) * r) }
+
+priv fn tri3(mut stage: bloodshot.Stage, a: (f32, f32), b: (f32, f32), c: (f32, f32), ca: ui.Color, cb: ui.Color, cc: ui.Color) {
+    stage.tri(ui.engine.tri_inst(a.0, a.1, b.0, b.1, c.0, c.1, ca, cb, cc, 1.0, ui.engine.NO_CLIP, 0u32))
+}
+
+priv fn burst_paint(cx: f32, cy: f32, mut stage: bloodshot.Stage, t: u64, wet: bool) {
+    let n: u64 = 600
+    let white = hex(0xffffff)
+    for i in 0..n {
+        let a0 = std.f32.TAU * i.to_f32() / n.to_f32()
+        let a1 = std.f32.TAU * (i + 1).to_f32() / n.to_f32()
+        let (in0, far0) = burst_edge(a0, t)
+        let (in1, far1) = burst_edge(a1, t)
+        let (p, q) = (point(a0, in0), point(a1, in1))
+        let (p, q) = ((cx + p.0, cy + p.1), (cx + q.0, cy + q.1))
+        if !wet { tri3(mut stage, (cx, cy), p, q, white, white, white); continue }
+        let (g, h) = (point(a0, far0), point(a1, far1))
+        let (g, h) = ((cx + g.0, cy + g.1), (cx + h.0, cy + h.1))
+        let (dark, red) = (hex(0xa5142b), hex(0xdc1f3a))
+        tri3(mut stage, p, q, g, dark, dark, red)
+        tri3(mut stage, q, h, g, dark, red, red)
+        // Light from the upper left, along the outer edge.
+        let lit = std.f32.max(0.0, std.f32.cos(a0 - 3.9)) * 0.8 * (1.0 - 0.5 * burst(t))
+        if lit > 0.05 && far0 - in0 > 7.0 {
+            let c = ui.Color { a: lit, ..hex(0xff8b98) }
+            let (e, k) = (point(a0, far0 - 3.4), point(a1, far1 - 3.4))
+            let (m, o) = (point(a0, far0 - 2.0), point(a1, far1 - 2.0))
+            tri3(mut stage, (cx + e.0, cy + e.1), (cx + k.0, cy + k.1), (cx + m.0, cy + m.1), c, c, c)
+            tri3(mut stage, (cx + k.0, cy + k.1), (cx + o.0, cy + o.1), (cx + m.0, cy + m.1), c, c, c)
+        }
+    }
+    if !wet { return }
+    // Drops thrown ahead; the front catches them up.
+    let u = burst(t)
+    let since = (beat_at(t) - HITS[1]).to_f32()
+    for k in 0..16 {
+        let s = k.to_f32() * 3.71 + 11.0
+        let a = std.f32.PI * (0.93 + 0.72 * (k.to_f32() + chance(s)) / 16.0)
+        let r = 60.0 + 640.0 * (0.45 + 0.75 * chance(s + 1.0)) * out3(ui.clamp01(since / 1.5))
+        let (_, front) = burst_edge(a, t)
+        if r < front + 3.0 || since < 0.05 { continue }
+        let size = (1.6 + 5.0 * chance(s + 2.0) * chance(s + 4.0)) * (1.0 - 0.5 * u)
+        let p = point(a, r)
+        disc(mut stage, cx + p.0, cy + p.1, size, 0.0, 0.0, hex(0xdc1f3a), hex(0xb8182f))
+    }
+}
+
+/// The rows of Claude Code the cursor runs through: top, bottom, where the text begins and ends.
+priv const ROWS: [(f32, f32, f32, f32); 11] = [
+    (0.0, 80.0, 34.0, 244.0), (80.0, 124.0, 51.0, 146.0), (124.0, 163.0, 26.0, 286.0), (163.0, 206.0, 26.0, 392.0)
+    (206.0, 236.0, 26.0, 236.0), (236.0, 270.0, 59.0, 150.0), (270.0, 308.0, 26.0, 420.0), (308.0, 333.0, 58.0, 350.0)
+    (333.0, 366.0, 58.0, 350.0), (366.0, 407.0, 26.0, 43.0), (407.0, 456.0, 26.0, 160.0)
+]
+priv const READ: f64 = 1.95
+
+/// Which row the cursor is in, and how far along it (0 to 1).
+priv fn cursor(t: u64) -> (u64, f32) {
+    let total: f32 = 0.0
+    for r in ROWS { total += r.3 - r.2 + 90.0 }
+    let left = total * go(t, HITS[2] + 0.25, READ)
+    for i in 0..ROWS.len {
+        let long = ROWS[i].3 - ROWS[i].2 + 90.0
+        if left < long { return (i, left / long) }
+        left -= long
+    }
+    (ROWS.len, 0.0)
+}
+
+/// How far right row `i` is alive.
+priv fn read_to(i: u64, t: u64) -> f32 {
+    let (row, u) = cursor(t)
+    if i > row { return 0.0 }
+    let x = lerp(ROWS[i].2, ROWS[i].3, if i == row { u } else { 1.0 })
+    if i == row { return x }
+    // The rest of a finished row catches up while the cursor reads the next.
+    let late = if row == ROWS.len && i + 1 == row { go(t, HITS[2] + 0.25 + READ, 0.2) } else if i + 1 == row { u } else { 1.0 }
+    lerp(x, APP_W, out3(late))
+}
+
+/// The surface of the blood in Ghostty, from the top of the window; the window is full when it is above it.
+priv fn level(x: f32, t: u64) -> f32 {
+    let u = go(t, HITS[3], 1.9)
+    let calm = 1.0 - 0.75 * u
+    let beat = beat_at(t).to_f32()
+    let slosh = 26.0 * calm * std.f32.sin(x / APP_W * std.f32.PI + 0.2) * std.f32.sin(beat * 4.2) * 0.6
+        + 11.0 * calm * std.f32.sin(x * 0.014 + beat * 5.0) + 4.0 * std.f32.sin(x * 0.037 - beat * 7.5)
+    // The drop that starts it all throws a wave to both sides.
+    let near = (x - DROP_X[3]).abs() - 330.0 * (beat - HITS[3].to_f32())
+    let wave = -30.0 * (1.0 - u) * std.f32.exp(-near * near / 1400.0)
+    APP_H + 14.0 - (APP_H + 160.0) * u * (1.55 - 0.55 * u) + (slosh + wave) * ui.clamp01(u * 8.0)
+}
+
+/// Where the drop falls on each app, from its left edge.
+priv const DROP_X: [f32; 4] = [470.0, 795.5, 0.0, 300.0]
+
+// ── The mark: a drop made of lines of code ─────────────────────────────────────────────────────
+
+/// Left, top, width, color; 200 wide, 270 high. The same numbers as targets/brand.
+@derive(Copy)
+priv struct Bar { x: f32, y: f32, w: f32, rgb: u32 }
+priv const BAR_H: f32 = 27.6
+priv const MARK: [Bar; 10] = [
+    Bar { x: -13.8, y: 0.0, w: 27.6, rgb: 0xdc1f3a },
+    Bar { x: -34.0, y: 40.4, w: 68.0, rgb: 0xdc1f3a },
+    Bar { x: -60.0, y: 80.8, w: 120.0, rgb: 0xdc1f3a },
+    Bar { x: -87.0, y: 121.2, w: 99.0, rgb: 0xdc1f3a },
+    Bar { x: 25.0, y: 121.2, w: 62.0, rgb: 0xe3e1dd },
+    Bar { x: -100.0, y: 161.6, w: 66.0, rgb: 0xd1bc8c },
+    Bar { x: -21.0, y: 161.6, w: 121.0, rgb: 0xdc1f3a },
+    Bar { x: -90.0, y: 202.0, w: 112.0, rgb: 0xdc1f3a },
+    Bar { x: 35.0, y: 202.0, w: 55.0, rgb: 0xa8a195 },
+    Bar { x: -59.0, y: 242.4, w: 118.0, rgb: 0xdc1f3a },
+]
+
+priv fn v(x: f32, y: f32, z: f32) -> bloodshot.V3 { bloodshot.v3(x, y, z) }
+
+/// A capsule along Y, `length` tip to tip.
+priv fn capsule(length: f32, r: f32) -> bloodshot.Mesh3D {
+    let half = length * 0.5 - r
+    let line: Vec<bloodshot.Profile3D> = []
+    for i in 0..17 {
+        let a = std.f32.PI * 0.5 * i.to_f32() / 16.0
+        line.push(bloodshot.profile3d(r * std.f32.sin(a), -half - r * std.f32.cos(a)))
+    }
+    for i in 0..17 {
+        let a = std.f32.PI * 0.5 * i.to_f32() / 16.0
+        line.push(bloodshot.profile3d(r * std.f32.cos(a), half + 0.0001 + r * std.f32.sin(a)))
+    }
+    bloodshot.Mesh3D.lathe(line, 96)
+}
+
+/// A drop of radius 1 whose tip is 2.75 above its lowest point.
+priv fn tear() -> bloodshot.Mesh3D {
+    let line: Vec<bloodshot.Profile3D> = []
+    for i in 0..121 {
+        let a = std.f32.PI * i.to_f32() / 120.0
+        let s = std.f32.sin(a * 0.5)
+        let r = std.f32.sin(a) * (1.0 - s * s * 0.90)
+        line.push(bloodshot.profile3d(std.f32.max(r * 1.30, 0.0), 1.375 * -std.f32.cos(a)))
+    }
+    bloodshot.Mesh3D.lathe(line, 160)
+}
+
+// ── Film ───────────────────────────────────────────────────────────────────────────────────────
+
+priv struct Film {
+    apps: Vec<Win>
+    wins: Vec<Win>
+    tear: bloodshot.MeshId
+    bars: Vec<bloodshot.MeshId>
+    card: bloodshot.MeshId
+    type_w: f32
+    look: bloodshot.TrackId
+    plate: bloodshot.VideoPlate
+}
+
+/// Lub-dub on beats 0, 2 and 4: 1 at the first sound, a smaller second one after it.
+priv fn heart(t: u64) -> f32 {
+    let sum: f32 = 0.0
+    for b in 0..3 {
+        let beat = 1.0 + b.to_f64() * 2.0
+        sum += bloodshot.flash(t, at(beat), span(1.7)) + 0.6 * bloodshot.flash(t, at(beat + 0.45), span(1.4))
+    }
+    ui.clamp01(sum)
+}
+
+priv fn blood(rgb: u32) -> bloodshot.Material3D {
+    let red = rgb == 0xdc1f3a
+    bloodshot.Material3D {
+        albedo: if red { v(0.78, 0.009, 0.036) } else { bloodshot.V3.srgb(((rgb >> 16) & 255).to_u8(), ((rgb >> 8) & 255).to_u8(), (rgb & 255).to_u8()) }
+        roughness: 0.32, clearcoat: 1.0, coat_roughness: 0.04, coat_ior: 1.52
+    }
+}
+
+priv fn drop_shot(f: Film, t: u64, mut stage: bloodshot.Stage) {
+    let slow = go(t, 1.0, 4.2)
+    let fall = go(t, 5.0, 0.95)
+    let y = lerp(0.55, -0.12, out3(slow)) - 7.5 * fall * fall * fall
+    let stretch = 1.0 + 0.35 * fall
+    let next = go(t + bloodshot.sec(stage.shutter_s.to_f64()), 5.0, 0.95)
+    let y2 = lerp(0.55, -0.12, out3(slow)) - 7.5 * next * next * next
+    let cam = bloodshot.Camera3D.photograph(v(0.0, 0.1, 9.4 - 0.9 * slow), v(0.0, 0.0, 0.0), 8.6 - 0.9 * slow, 0.24, 0.52, 4.0)
+    let beat = 0.05 + 1.05 * heart(t)
+    stage.scene3d.begin_shutter(cam, cam, bloodshot.Trace3D {
+        spp: 64u32, bounces: 5u32, sample_key: .Some(96u64), denoise_passes: 2u32, coverage_filter: 0.62
+        environment: v(0.0040, 0.0040, 0.0040), exposure: 1.0
+    })
+    let pulse = 1.0 + 0.018 * heart(t)
+    let a = bloodshot.Transform3D.at(v(0.0, y, 0.0)).scaled(pulse / stretch, stretch, pulse / stretch)
+    let b = bloodshot.Transform3D.at(v(0.0, y2, 0.0)).scaled(pulse / stretch, stretch, pulse / stretch)
+    stage.scene3d.moving_instance(f.tear, a, b, blood(0xdc1f3a))
+    lights(f, mut stage, beat)
+}
+
+priv fn lights(f: Film, mut stage: bloodshot.Stage, k: f32) {
+    let up = v(0.0, 1.0, 0.0)
+    let o = v(0.0, 0.0, 0.0)
+    stage.scene3d.area_light(f.card, v(-4.6, 2.4, 3.4), o, up, 1.1, 5.4, v(250.0, 236.0, 226.0).mul(k))
+    stage.scene3d.area_light(f.card, v(4.8, 0.6, -0.6), o, up, 0.5, 6.0, v(210.0, 120.0, 120.0).mul(k))
+    stage.scene3d.area_light(f.card, v(0.0, 6.0, 1.0), o, v(0.0, 0.0, 1.0), 4.0, 1.6, v(120.0, 116.0, 112.0).mul(k))
+    // Wide and weak: keeps the belly red instead of black.
+    stage.scene3d.area_light(f.card, v(1.2, -3.4, 7.0), o, up, 7.0, 4.0, v(420.0, 400.0, 390.0).mul(k))
+    stage.scene3d.set_light_specular(0.0)
+}
+
+priv fn logo_shot(f: Film, t: u64, mut stage: bloodshot.Stage) {
+    let u = out3(go(t, CUT_LOGO, 9.0))
+    let turn = lerp(-0.52, -0.16, u)
+    let dist = lerp(9.0, 8.2, u)
+    let eye = v(dist * std.f32.sin(turn), 0.55, dist * std.f32.cos(turn))
+    let cam = bloodshot.Camera3D.photograph(eye, v(0.0, 0.0, 0.0), dist, 0.24, 0.46, 5.6)
+    stage.scene3d.begin(cam, bloodshot.Trace3D {
+        spp: 64u32, bounces: 5u32, sample_key: .Some(97u64), denoise_passes: 2u32, coverage_filter: 0.62
+        environment: v(0.0040, 0.0040, 0.0040), exposure: 1.0, shift_x: 0.21
+    })
+    for i in 0..MARK.len {
+        let bar = MARK[i]
+        let land = CUT_LOGO + 0.25 * (MARK.len - 1 - i).to_f64()
+        let k = go(t, land - 0.45, 0.5)
+        if k <= 0.0 && land > CUT_LOGO + 0.4 { continue }
+        let drop = 6.0 * (1.0 - k * k)
+        let settle = 0.06 * bloodshot.flash(t, at(land), span(0.6))
+        let y = (135.0 - bar.y - BAR_H * 0.5) * 0.011 + drop - settle
+        let x = (bar.x + bar.w * 0.5) * 0.011
+        stage.scene3d.instance(f.bars[i], bloodshot.Transform3D { origin: v(x, y, 0.0), x: v(0.0, -1.0, 0.0), y: v(1.0, 0.0, 0.0), z: v(0.0, 0.0, 1.0) }, blood(bar.rgb))
+    }
+    lights(f, mut stage, 1.0)
+}
+
+/// 0 to 1, the same for the same `seed`.
+priv fn chance(seed: f32) -> f32 { let s = std.f32.sin(seed) * 437.585; s - std.f32.floor(s) }
+
+priv fn draw_win(w: Win, alive: bool, key: str, mut stage: bloodshot.Stage, mut vw: ui.View<bloodshot.PreviewMsg>) {
+    let _ = bloodshot.draw_panel_spec(mut vw, "$key${w.name}", ui.Rect.new(w.x, w.y, w.w, w.h), bloodshot.PanelSpec {
+        radius: w.radius, fill: ink('0', alive), border: ink('3', alive), border_w: if w.radius > 5.0 { 1.0 } else { 0.5 }
+    })
+    for i in 0..w.blocks.len() {
+        let b = w.blocks[i]
+        let _ = bloodshot.draw_panel_spec(mut vw, "$key${w.name}b$i", ui.Rect.new(w.x + b.x, w.y + b.y, b.w, b.h), bloodshot.PanelSpec { radius: b.radius, fill: ink(b.role, alive) })
+    }
+    for i in 0..w.runs.len() {
+        let r = w.runs[i].clone()
+        bloodshot.draw_text_spec(mut vw, mut stage, "$key${w.name}t$i", r.text, bloodshot.TextSpec { x: w.x + r.x, y: w.y + r.y, size_pt: r.pt, face: r.face, ink: ink(r.role, alive) })
+    }
+}
+
+/// The app twice, dull below and alive above, the second only where `stain` says; then the blood.
+/// `tag` is the first of two matte numbers.
+priv fn bleed(w: Win, i: u64, t: u64, mut stage: bloodshot.Stage, mut vw: ui.View<bloodshot.PreviewMsg>) {
+    let from = at(HITS[i])
+    let until = at(HITS[i] + (if i == 0 { 3.0f64 } else { if i == 3 { 2.2f64 } else { 2.95 } }))
+    draw_win(w, t >= until, "a", mut stage, mut vw)
+    if t <= from || t >= until { return }
+    let tag = (i * 2 + 1).to_i32()
+    stage.layer_begin(vw, bloodshot.gpu.LayerTransform { matte_route: -tag })
+    stain(w, i, mut stage, t, false)
+    stage.layer_end(vw)
+    stage.layer_begin(vw, bloodshot.gpu.LayerTransform { matte_route: tag << 2 })
+    stage.bleed_begin(vw)
+    draw_win(w, true, "b", mut stage, mut vw)
+    stage.bleed_end(vw)
+    stage.layer_end(vw)
+    // The blood stays on the glass: nothing outside the window.
+    stage.layer_begin(vw, bloodshot.gpu.LayerTransform { matte_route: -(tag + 1) })
+    let _ = bloodshot.draw_panel_spec(mut vw, "glass$i", ui.Rect.new(w.x, w.y, w.w, w.h), bloodshot.PanelSpec { radius: w.radius, fill: hex(0xffffff) })
+    stage.layer_end(vw)
+    stage.layer_begin(vw, bloodshot.gpu.LayerTransform { matte_route: (tag + 1) << 2 })
+    stain(w, i, mut stage, t, true)
+    stage.layer_end(vw)
+}
+
+priv fn zed_flow(w: Win) -> Flow { Flow { x: w.x, y: w.y, w: w.w, h: w.h, radius: w.radius, from: DROP_X[0], hit: HITS[0], beats: 2.3, seed: 3.7 } }
+
+/// Each app takes the blood in its own way. `wet: false` is where the app is alive, `wet: true` the blood.
+priv fn stain(w: Win, i: u64, mut stage: bloodshot.Stage, t: u64, wet: bool) {
+    let white = hex(0xffffff)
+    match i {
+        0 => {
+            let flow = zed_flow(w)
+            flow.paint(mut stage, t, wet)
+            if wet { flow.shine(mut stage, t) }
+        }
+        1 => burst_paint(w.x + SEND.0, w.y + SEND.1, mut stage, t, wet)
+        2 => {
+            if !wet {
+                for k in 0..ROWS.len {
+                    let x = read_to(k, t)
+                    if x > 0.0 { quad(mut stage, w.x, w.y + ROWS[k].0, x, ROWS[k].1 - ROWS[k].0, white, white) }
+                }
+                return
+            }
+            let (row, u) = cursor(t)
+            if row >= ROWS.len { return }
+            let x = w.x + lerp(ROWS[row].2, ROWS[row].3, u)
+            let y = w.y + READ_Y[row]
+            let red = hex(0xff4258)
+            let long = std.f32.min(150.0, x - w.x - ROWS[row].2)
+            quad(mut stage, x - long, y, long, 17.0, ui.Color { a: 0.0, ..red }, ui.Color { a: 0.75, ..red })
+            quad(mut stage, x, y, 8.4, 17.0, red, red)
+        }
+        _ => {
+            let step: f32 = 6.0
+            for k in 0..(w.w / step).to_u64() {
+                let x0 = k.to_f32() * step
+                let (a, b) = (level(x0, t), level(x0 + step, t))
+                let (l, r) = (w.x + x0, w.x + x0 + step)
+                if !wet {
+                    tri3(mut stage, (l, w.y + a), (r, w.y + b), (l, w.y + APP_H + 40.0), white, white, white)
+                    tri3(mut stage, (r, w.y + b), (r, w.y + APP_H + 40.0), (l, w.y + APP_H + 40.0), white, white, white)
+                    continue
+                }
+                // Dense at the surface, clear below it.
+                let red = hex(0xdc1f3a)
+                let deep = hex(0x8d1024)
+                let none = ui.Color { a: 0.0, ..deep }
+                let mid = ui.Color { a: 0.62, ..deep }
+                band(mut stage, l, r, w.y + a - 2.5, w.y + b - 2.5, 3.5, hex(0xff6a7c), red)
+                band(mut stage, l, r, w.y + a + 1.0, w.y + b + 1.0, 16.0, red, mid)
+                band(mut stage, l, r, w.y + a + 17.0, w.y + b + 17.0, 95.0, mid, none)
+            }
+        }
+    }
+}
+
+/// Top of the cursor in each row of `ROWS`.
+priv const READ_Y: [f32; 11] = [58.5, 81.5, 134.0, 170.5, 216.5, 239.5, 285.5, 314.0, 337.0, 385.5, 421.0]
+
+/// A rectangle that goes from `a` at the left to `b` at the right.
+priv fn quad(mut stage: bloodshot.Stage, x: f32, y: f32, width: f32, h: f32, a: ui.Color, b: ui.Color) {
+    tri3(mut stage, (x, y), (x + width, y), (x, y + h), a, b, a)
+    tri3(mut stage, (x + width, y), (x + width, y + h), (x, y + h), b, b, a)
+}
+
+/// A strip `h` deep below the line from (l, a) to (r, b).
+priv fn band(mut stage: bloodshot.Stage, l: f32, r: f32, a: f32, b: f32, h: f32, top: ui.Color, low: ui.Color) {
+    tri3(mut stage, (l, a), (r, b), (l, a + h), top, top, low)
+    tri3(mut stage, (r, b), (r, b + h), (l, a + h), top, low, low)
+}
+
+/// The drop itself, the same one as in the first shot: its tip hangs at (x, y).
+priv const DROP_PIC: u32 = 1u32
+priv fn drop_at(mut stage: bloodshot.Stage, mut vw: ui.View<bloodshot.PreviewMsg>, x: f32, y: f32, tall: f32, stretch: f32, clip: ui.Rect) {
+    let h = tall * stretch
+    let width = tall * 0.665 / std.f32.sqrt(stretch)
+    stage.layer_begin(vw, bloodshot.gpu.LayerTransform {})
+    stage.image_clipped(DROP_PIC, ui.Rect.new(x - width * 0.5, y, width, h), clip, 1.0, false)
+    stage.layer_end(vw)
+}
+
+priv fn named(w: Win, i: u64, t: u64, mut stage: bloodshot.Stage, mut vw: ui.View<bloodshot.PreviewMsg>) {
+    bleed(w, i, t, mut stage, mut vw)
+    bloodshot.draw_text_spec(mut vw, mut stage, "name$i", w.name, bloodshot.TextSpec { x: w.x, y: w.y + APP_H + 9.0, size_pt: 13.0, face: BOLD, ink: ink('w', true) })
+}
+
+/// Zed, then the drop off its lower edge, down onto the send button of T3 Code.
+priv fn first_two(f: Film, t: u64, mut stage: bloodshot.Stage, mut vw: ui.View<bloodshot.PreviewMsg>) {
+    let look = stage.tl.at(f.look, t)
+    let button = (APP_X + SEND.0, APP_Y + APP_STEP + SEND.1)
+    let dive = go(t, 15.05, 0.95)
+    let s = 1.0 + 0.55 * dive * dive * dive
+    stage.layer_begin(vw, bloodshot.gpu.LayerTransform { sx: s, sy: s, anchor_x: button.0, anchor_y: button.1 })
+    stage.bleed_begin(vw)
+    for i in 0..2 {
+        if (f.apps[i].y + APP_H * 0.5 - look).abs() < 290.0 + APP_H * 0.5 { named(f.apps[i], i, t, mut stage, mut vw) }
+    }
+    stage.bleed_end(vw)
+    stage.layer_end(vw)
+
+    // In: it meets the top edge and goes into it.
+    let fall = go(t, HITS[0] - 0.9, 1.05)
+    if fall > 0.0 && fall < 1.0 {
+        let y = -60.0 + 112.0 * fall * (0.45 + 0.55 * fall)
+        drop_at(mut stage, mut vw, APP_X + DROP_X[0], y, 46.0, 1.0 + 0.12 * fall, ui.Rect.new(0.0, -200.0, 960.0, 200.0 + APP_Y + 1.0))
+    }
+    // Out: it gathers under the lower edge, hangs, lets go.
+    let grow = go(t, 10.0, 0.9)
+    let go_down = go(t, 10.95, 1.05)
+    if grow > 0.0 && go_down < 1.0 {
+        let edge = APP_Y + APP_H - 2.0
+        let sag = 1.0 + 0.10 * std.f32.sin(grow * 9.0) * (1.0 - grow) + 0.25 * go_down
+        let y = edge + (button.1 - 40.0 - edge) * go_down * go_down
+        drop_at(mut stage, mut vw, button.0, y, 46.0 * (0.12 + 0.88 * out3(grow)), sag, ui.Rect.new(0.0, edge, 960.0, 2000.0))
+    }
+    // The button gives under the drop, and later opens until it is all there is.
+    let push = bloodshot.flash(t, at(HITS[1]), span(0.7))
+    let r = 13.5 * (1.0 + 0.45 * push)
+    let open = 1200.0 * dive * dive * dive * dive
+    if t >= at(HITS[1]) && (push > 0.12 || dive > 0.0) {
+        stage.layer_begin(vw, bloodshot.gpu.LayerTransform {})
+        stage.bleed_begin(vw)
+        let q = r * s + open
+        disc(mut stage, button.0, button.1, q, 0.02 * ui.clamp01(dive * 4.0), bloodshot.secs(t), hex(0xdc1f3a), mix(hex(0x8d1024), hex(0xdc1f3a), dive * dive * dive))
+        if dive > 0.3 { disc(mut stage, button.0, button.1, q * 0.7, 0.0, 0.0, hex(0xdc1f3a), ui.Color { a: 0.0, ..hex(0xdc1f3a) }) }
+        stage.bleed_end(vw)
+        stage.layer_end(vw)
+    }
+}
+
+/// A disc whose edge ripples by `wobble` of its radius.
+priv fn disc(mut stage: bloodshot.Stage, x: f32, y: f32, r: f32, wobble: f32, t: f32, c: ui.Color, edge: ui.Color) {
+    for i in 0..120 {
+        let a0 = std.f32.TAU * i.to_f32() / 120.0
+        let a1 = std.f32.TAU * (i + 1).to_f32() / 120.0
+        let p = point(a0, r * (1.0 + wobble * (std.f32.sin(a0 * 5.0 + t * 9.0) + 0.6 * std.f32.sin(a0 * 8.0 - t * 7.0))))
+        let q = point(a1, r * (1.0 + wobble * (std.f32.sin(a1 * 5.0 + t * 9.0) + 0.6 * std.f32.sin(a1 * 8.0 - t * 7.0))))
+        tri3(mut stage, (x, y), (x + p.0, y + p.1), (x + q.0, y + q.1), c, edge, edge)
+    }
+}
+
+/// All that red closes into the cursor of Claude Code; when it has read the page, the drop goes on to Ghostty.
+priv fn last_two(f: Film, t: u64, mut stage: bloodshot.Stage, mut vw: ui.View<bloodshot.PreviewMsg>) {
+    let look = stage.tl.at(f.look, t)
+    stage.bleed_begin(vw)
+    for i in 2..4 {
+        if (f.apps[i].y + APP_H * 0.5 - look).abs() < 290.0 + APP_H * 0.5 { named(f.apps[i], i, t, mut stage, mut vw) }
+    }
+    stage.bleed_end(vw)
+    let close = go(t, CUT_CLAUDE, 0.45)
+    if close < 1.0 {
+        let k = (1.0 - close) * (1.0 - close) * (1.0 - close)
+        let (x, y) = (f.apps[2].x + ROWS[0].2, f.apps[2].y + READ_Y[0])
+        let top = 2.0 * APP_STEP
+        let (l, u, r, d) = (lerp(x, 0.0, k), lerp(y, top, k), lerp(x + 8.4, 960.0, k), lerp(y + 17.0, top + 540.0, k))
+        stage.layer_begin(vw, bloodshot.gpu.LayerTransform {})
+        stage.bleed_begin(vw)
+        let _ = bloodshot.draw_panel_spec(mut vw, "close", ui.Rect.new(l, u, r - l, d - u), bloodshot.PanelSpec { radius: 40.0 * k * (1.0 - k), fill: hex(0xdc1f3a) })
+        stage.bleed_end(vw)
+        stage.layer_end(vw)
+    }
+    // Off the lower edge of Claude Code, in front of Ghostty, down to its floor.
+    let grow = go(t, 18.2, 0.75)
+    let fall = go(t, 18.95, 1.05)
+    if grow > 0.0 && fall < 1.0 {
+        let edge = f.apps[2].y + APP_H - 2.0
+        let end = f.apps[3].y + APP_H - 40.0
+        let sag = 1.0 + 0.10 * std.f32.sin(grow * 9.0) * (1.0 - grow) + 0.25 * fall
+        drop_at(mut stage, mut vw, APP_X + DROP_X[3], edge + (end - edge) * fall * fall, 46.0 * (0.12 + 0.88 * out3(grow)), sag, ui.Rect.new(0.0, edge, 960.0, 2000.0))
+    }
+}
+
+/// When the heart line crosses the middle of each column of windows.
+priv const BEATS: [f64; 3] = [26.5, 27.25, 28.0]
+priv fn line_x(t: u64) -> f32 { 176.0 + (beat_at(t).to_f32() - 26.5) * 304.0 / 0.75 }
+
+priv fn spike(d: f32, wide: f32, tall: f32) -> f32 { let u = (d / wide).abs(); if u < 1.0 { tall * (1.0 - u) } else { 0.0 } }
+priv fn swell(d: f32, wide: f32, tall: f32) -> f32 { let u = d / wide; tall * std.f32.exp(-u * u) }
+
+/// The heart line: flat, with a beat in the middle of each column.
+priv fn heart_y(x: f32) -> f32 {
+    let y: f32 = 262.0
+    for c in 0..3 {
+        let d = x - 176.0 - c.to_f32() * 304.0
+        y -= swell(d + 46.0, 12.0, 13.0) + spike(d + 13.0, 7.0, -20.0) + spike(d, 9.0, 150.0) + spike(d - 13.0, 8.0, -58.0) + swell(d - 56.0, 17.0, 24.0)
+    }
+    y
+}
+
+/// Nine dead windows and a flat line. Then the heart.
+priv fn wall(f: Film, t: u64, mut stage: bloodshot.Stage, mut vw: ui.View<bloodshot.PreviewMsg>) {
+    for c in 0..3 {
+        let alive = t >= at(BEATS[c])
+        let s = 1.0 + 0.045 * bloodshot.flash(t, at(BEATS[c]), span(0.9))
+        stage.layer_begin(vw, bloodshot.gpu.LayerTransform { sx: s, sy: s, anchor_x: 176.0 + c.to_f32() * 304.0, anchor_y: 262.0 })
+        for r in 0..f.wins.len() {
+            let w = f.wins[r].clone()
+            if ((w.x - 36.0) / 304.0 + 0.5).to_u64() != c { continue }
+            draw_win(w, alive, "a", mut stage, mut vw)
+            bloodshot.draw_text_spec(mut vw, mut stage, "n$r$c", w.name, bloodshot.TextSpec { x: w.x, y: w.y + WIN_H + 2.6, size_pt: 8.6, face: BOLD, ink: ink(if alive { 'w' } else { 'd' }, true) })
+        }
+        stage.layer_end(vw)
+    }
+    let fade = 1.0 - go(t, 28.2, 0.8)
+    if fade <= 0.0 { return }
+    stage.layer_begin(vw, bloodshot.gpu.LayerTransform {})
+    let head = line_x(t)
+    let step: f32 = 1.5
+    let first = std.f32.max(0.0, head - 620.0)
+    let n = std.f32.max(0.0, (std.f32.min(960.0, head) - first) / step).to_u64()
+    for k in 0..n {
+        let x0 = first + k.to_f32() * step
+        let (y0, y1) = (heart_y(x0), heart_y(x0 + step))
+        let long = std.f32.sqrt(step * step + (y1 - y0) * (y1 - y0))
+        let (nx, ny) = (-(y1 - y0) / long * 1.5, step / long * 1.5)
+        let age = ui.clamp01(1.0 - (head - x0) / 620.0)
+        let c = ui.Color { a: age * fade, ..hex(0xff4258) }
+        tri3(mut stage, (x0 - nx, y0 - ny), (x0 + step - nx, y1 - ny), (x0 + nx, y0 + ny), c, c, c)
+        tri3(mut stage, (x0 + step - nx, y1 - ny), (x0 + step + nx, y1 + ny), (x0 + nx, y0 + ny), c, c, c)
+    }
+    if head > 0.0 && head < 960.0 { disc(mut stage, head, heart_y(head), 4.2, 0.0, 0.0, hex(0xff8b98), hex(0xff8b98)) }
+    stage.layer_end(vw)
+}
+
+/// Where the full stop of the first line stands: its middle and the baseline.
+priv const STOP: (f32, f32) = (791.0, 250.0)
+
+/// A line that rises out of its own baseline.
+priv fn rise(mut vw: ui.View<bloodshot.PreviewMsg>, mut stage: bloodshot.Stage, key: str, text: str, x: f32, y: f32, pt: f32, face: u8, rgb: u32, u: f32) {
+    if u <= 0.0 { return }
+    let k = out3(u)
+    let c = hex(rgb)
+    bloodshot.draw_text_spec(mut vw, mut stage, key, text, bloodshot.TextSpec { x, y: y + (1.0 - k) * pt * 0.22, size_pt: pt, face, ink: ui.Color { a: ui.clamp01(u * 3.0), ..c } })
+}
+
+impl bloodshot.Painter for Film {
+    fn draw(f: Film, sample: bloodshot.Sample, mut stage: bloodshot.Stage, mut vw: ui.View<bloodshot.PreviewMsg>) {
+        let t = sample.t_ns
+        let solid = t >= at(CUT_APPS) && t < at(SEE_LOGO)
+        let ground = if t < at(CUT_TYPE) { hex(0x040404) } else { hex(0x0a0a0a) }
+        let style = vw.style(ui.Style { bg: if solid { .Some(ground) } else { .None } })
+        vw.stack("root", ui.Box { style, w: ui.Sizing.Fill, h: ui.Sizing.Fill }) { mut vw =>
+            if t < at(CUT_APPS) {
+                drop_shot(f, t, mut stage)
+            } else if t < at(CUT_CLAUDE) {
+                first_two(f, t, mut stage, mut vw)
+            } else if t < at(CUT_SPLASH) {
+                last_two(f, t, mut stage, mut vw)
+            } else if t < at(CUT_WALL) {
+                stage.video(f.plate, t + bloodshot.sec(37.0 / 60.0) - at(24.0), ui.Rect.new(0.0, 0.0, 960.0, 540.0), 1.0)
+            } else if t < at(CUT_TYPE) {
+                wall(f, t, mut stage, mut vw)
+            } else if t < at(SEE_LOGO) {
+                let x = 480.0 - f.type_w * 0.5
+                rise(mut vw, mut stage, "l1", "Same blood", x, 150.0, 104.0, HEAVY, 0xdc1f3a, go(t, CUT_TYPE, 0.3))
+                rise(mut vw, mut stage, "l2", "Every app.", x, 262.0, 104.0, HEAVY, 0xf2f2f2, go(t, CUT_TYPE + 1.0, 0.3))
+                // The full stop is the drop.
+                let fall = go(t, CUT_TYPE + 0.35, 0.65)
+                let land = bloodshot.flash(t, at(CUT_TYPE + 1.0), span(1.6))
+                if fall > 0.0 {
+                    let tall = 40.0 * (1.0 - 0.30 * land) * (1.0 + 0.2 * fall * (1.0 - ui.clamp01(go(t, CUT_TYPE + 1.0, 0.05))))
+                    let foot = STOP.1 - 300.0 * (1.0 - fall * fall)
+                    stage.image(DROP_PIC, ui.Rect.new(STOP.0 - 13.3 * (1.0 + 0.35 * land), foot - tall, 26.6 * (1.0 + 0.35 * land), tall), 1.0)
+                }
+            } else {
+                logo_shot(f, t, mut stage)
+                rise(mut vw, mut stage, "w", "blood-theme", 452.0, 176.0, 66.0, BOLD, 0xf2f2f2, go(t, CUT_LOGO + 3.0, 0.8))
+                rise(mut vw, mut stage, "s1", "One design for your editor,", 456.0, 266.0, 17.0, REG, 0xa8a195, go(t, CUT_LOGO + 4.0, 0.8))
+                rise(mut vw, mut stage, "s2", "your terminal and your agents.", 456.0, 289.0, 17.0, REG, 0xa8a195, go(t, CUT_LOGO + 4.25, 0.8))
+                rise(mut vw, mut stage, "s3", "Dark. Black. Soft. Light.", 456.0, 318.0, 17.0, REG, 0xe3e1dd, go(t, CUT_LOGO + 4.5, 0.8))
+                rise(mut vw, mut stage, "u", "github.com/orls0xF/blood-theme", 456.0, 358.0, 13.0, BOLD, 0xff4258, go(t, CUT_LOGO + 5.0, 0.8))
+            }
+            if !solid {
+                stage.set_cinema_grade(bloodshot.gpu.CinemaGrade { bloom_threshold: 1.3, bloom_intensity: 0.05, bloom_radius_px: 26.0, star_intensity: 0.0, vignette: 0.1 })
+            }
+        }
+    }
+}
+
+// ── Sound ──────────────────────────────────────────────────────────────────────────────────────
+
+priv fn soundtrack(path: str) needs { std.sys.Fs } fails { bloodshot.Error } {
+    let sc = audio.Score.new(audio.Groove.straight(96.0), audio.Key.d_minor(), at(END + 1.0))
+    let kit = audio.Rack.braun_kit()
+    let sub = audio.Rack.warm_analog_sub()
+    let glass = audio.Rack.glass_fm_pluck()
+    sc.space(2.6, 18.0, 0.55, 1.1)
+    // A heart, alone; then nothing until the drop lands, on the first beat of bar 3.
+    sc.drums(kit, .Kick, 1u32, 1u32, "....x.x.....x.x.", "....9.5.....9.5.")
+    sc.drums(kit, .Kick, 2u32, 2u32, "....x.x.........", "....9.5.........")
+    sc.drums(kit, .Kick, 3u32, 5u32, "x.....x.x...x...", "9.....6.8...7...")
+    sc.drums(kit, .ClosedHat, 3u32, 4u32, "..x...x...x...x.", "..4...3...4...3.")
+    sc.drums(kit, .ClosedHat, 5u32, 5u32, "x.xxx.xxx.xxx.x.", "3.544.544.544.3.")
+    sc.drums(kit, .Kick, 6u32, 6u32, "x.....x.x.......", "9.....6.7.......")
+    // The crown opens in near silence; the heart comes back with the line.
+    sc.drums(kit, .Kick, 7u32, 7u32, "x.........x..x..", "9.........9..9..")
+    sc.drums(kit, .Kick, 8u32, 8u32, "x.......x...x...", "9.......9...9...")
+    sc.drums(kit, .Kick, 9u32, 10u32, "....x.x.....x.x.", "....9.5.....8.4.")
+    sc.bass(sub, 3u32, 6u32, "1~~~~~1~6~~~5~~~", "8.....6.7...6...", 1, 30.0)
+    sc.bass(sub, 7u32, 7u32, "1~~~~~~~~~1~~1~~", "8.........7..7..", 1, 0.0)
+    sc.bass(sub, 8u32, 8u32, "1~~~~~~~1~~~5~~~", "8.......8...7...", 1, 0.0)
+    sc.bass(sub, 9u32, 9u32, "5~~~1~~~~~~~~~~~", "....8...........", 1, 0.0)
+    sc.pluck(glass, 4u32, 4u32, "1.3.5.8.6.5.3.5.", "7.5.5.6.5.5.4.5.", 4)
+    sc.pluck(glass, 5u32, 5u32, "1358653513586535", "7555655575556555", 4)
+    sc.pluck(glass, 6u32, 6u32, "1.3.5.6.8.......", "6.5.6.6.8.......", 4)
+    sc.pluck(glass, 7u32, 7u32, "1.....5.....8...", "6.....5.....5...", 4)
+    sc.pluck(glass, 9u32, 9u32, "....1.3.5.8.....", "....7.6.6.7.....", 4)
+    sc.riser_ns(audio.Rack.tension_riser(), at(CUT_APPS + 1.0), at(HITS[0] + 1.0), -15.0)
+    sc.riser_ns(audio.Rack.tension_riser(), at(HITS[3] + 1.0), at(25.0), -17.0)
+    sc.tail_fade(at(END - 1.0))
+    let mix = bloodshot.MixGraph.new(at(END), 48000u32)
+    mix.add_music(sc.bounce_raw(audio.KitBank.empty()), bloodshot.ms(20), bloodshot.ms(625), at(END) + bloodshot.ms(605), -7.0)
+    mix.foley.sweep(at(5.0), 560.0, 900.0, 180.0, 1.1, 0.0, 0.0, 0.10)
+    for i in 0..4 { mix.foley.add_cinema_impact((HITS[i] - 1.0) * 0.625, 0.8, if i == 0 { -5.0 } else { -9.0 }) }
+    mix.foley.add_cinema_impact((24.0 - 1.0) * 0.625, 2.2, -4.0)
+    mix.foley.sweep(at(10.95), 640.0, 700.0, 220.0, 1.1, 0.0, 0.0, 0.08)
+    mix.foley.sweep(at(15.1), 560.0, 260.0, 1100.0, 1.1, 0.0, 0.0, 0.08)
+    mix.foley.sweep(at(18.95), 640.0, 700.0, 220.0, 1.1, 0.0, 0.0, 0.08)
+    mix.foley.add_cinema_impact((CUT_TYPE - 1.0) * 0.625, 0.9, -8.0)
+    mix.foley.add_cinema_impact((CUT_TYPE + 1.0 - 1.0) * 0.625, 1.0, -8.0)
+    for i in 0..10 { mix.foley.tap(at(CUT_LOGO + i.to_f64() * 0.25), 190.0 + 32.0 * i.to_f64(), 0.55, 70.0, 0.5, 0.0, 0.42) }
+    let bounce = mix.bounce_report()
+    bloodshot.write_wav_i16(path, bounce.buffer)?
+}
+
+pub fn same_blood_scene(plate: bloodshot.VideoPlate) -> bloodshot.Scene<Film> needs { std.sys.Fs, bloodshot.TextHost } fails { bloodshot.Error } {
+    let seq = bloodshot.Seq.new()
+    let cam = bloodshot.CameraRig.build(mut seq.tl, 960.0, 540.0)
+    let _ = seq.tl.retarget_or_set(cam.y, at(CUT_APPS), 270.0)
+    let follow = bloodshot.Ease.Bezier { x1: 0.55, y1: 0.0, x2: 0.3, y2: 1.0 }
+    let _ = seq.tl.retarget_or_ease(cam.y, at(10.95), span(1.2), 270.0 + APP_STEP, follow)
+    let _ = seq.tl.retarget_or_set(cam.y, at(CUT_CLAUDE), 270.0 + 2.0 * APP_STEP)
+    let _ = seq.tl.retarget_or_ease(cam.y, at(18.95), span(1.15), 270.0 + 3.0 * APP_STEP, follow)
+    let _ = seq.tl.retarget_or_set(cam.y, at(CUT_SPLASH), 270.0)
+    let marks: [(str, f64); 9] = [("Drop", 0.0), ("Zed", HITS[0]), ("T3 Code", HITS[1]), ("Claude Code", HITS[2]), ("Ghostty", HITS[3]), ("Crown", 24.0), ("Heart", BEATS[0]), ("Line", CUT_TYPE), ("Mark", CUT_LOGO)]
+    for (name, beat) in marks {
+        seq.seek(at(beat))
+        let _ = seq.beat(name)
+    }
+    seq.seek(at(END))
+    let path = "target/same_blood.wav"
+    soundtrack(path)?
+    let g = bloodshot.Geometry3D {}
+    let bars = [g.add(capsule(MARK[i].w * 0.011, BAR_H * 0.0055)) for i in 0..MARK.len]
+    let drop = g.add(tear())
+    let card = g.add(bloodshot.Mesh3D.panel())
+    bloodshot.Scene<Film> {
+        title: "Same Blood", duration_ns: at(END), tl: seq.compile_timeline()?
+        spec: bloodshot.CanvasSpec { deep: true, ..bloodshot.CanvasSpec.hd1080p60() }
+        rig: Film { apps: apps(), wins: walls(), tear: drop, bars: move bars, card, type_w: 104.0 * 0.6 * 11.0, look: cam.y, plate }
+        geometry: move g, camera: .Some(cam), audio: [bloodshot.AudioClip.single(path)]
+        fonts: [
+            bloodshot.FontSpec { slot: REG, spec: "OpenMono-Regular" }
+            bloodshot.FontSpec { slot: BOLD, spec: "OpenMono-Bold" }
+            bloodshot.FontSpec { slot: HEAVY, spec: "OpenMono-ExtraBold" }
+        ]
+        images: [bloodshot.ImageSpec { slot: DROP_PIC, path: "assets/blood_drop.png" }]
+        cuts: [at(CUT_APPS), at(CUT_CLAUDE), at(CUT_SPLASH), at(CUT_WALL), at(CUT_TYPE), at(SEE_LOGO)]
+    }
+}
+
+pub fn main() -> u8 {
+    provide { bloodshot.FilmHost } {
+        try {
+            let crown = bloodshot.VideoSource.open("assets/blood_crown.mov")?
+            let plate = crown.plate()
+            let code = try { bloodshot.run_cli(same_blood_scene(plate)?) } catch {
+                e => { std.sys.Stdio.eprintln("Same Blood: ${e.detail}"); 1u8 }
+            }
+            crown.close()
+            code
+        } catch {
+            e => { std.sys.Stdio.eprintln("Same Blood: ${e.detail}"); 1u8 }
+        }
+    }
+}

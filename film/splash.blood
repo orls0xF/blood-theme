@@ -1,0 +1,167 @@
+/// A drop of blood falls into a shallow pool: real APIC liquid at millimetre scale, seen a hundred
+/// times slower than life. One mesh per film frame, simulated once when the scene opens.
+namespace bloodshot.splash
+
+/// Film units in a metre.
+pub const SCALE: f32 = 250.0
+/// The pool's side and depth, and the drop's radius, in metres.
+priv const SIDE: f32 = 0.030
+pub const DEPTH: f32 = 0.0014
+priv const DROP: f32 = 0.0024
+
+pub struct Splash {
+    pub frames: Vec<bloodshot.MeshId>
+}
+
+priv const GROUND: bloodshot.V3 = bloodshot.V3 { x: 0.020, y: 0.0010, z: 0.0018 }
+priv const RED: bloodshot.V3 = bloodshot.V3 { x: 0.74, y: 0.010, z: 0.036 }
+
+priv fn noise(seed: f32) -> f32 { let s = std.f32.sin(seed) * 43758.547; s - std.f32.floor(s) - 0.5 }
+
+/// Skins the liquid as it stands. Mist too fine for the grid is left out, and so are the pool's underside
+/// and walls, which are never seen.
+priv fn Splash.keep(mut made: Splash, mut g: bloodshot.Geometry3D, parts: [bloodshot.ApicParticle], options: bloodshot.LiquidSurfaceOptions, dx: f32) needs { bloodshot.Host } fails { bloodshot.Error } {
+    let points = Vec.with_capacity<bloodshot.LiquidParticle>(parts.len())
+    for p in parts { points.push(bloodshot.LiquidParticle { pos: p.pos, vel: p.vel, radius: 0.63 * dx }) }
+    let skin = bloodshot.surface_liquid_gpu(points.view_of(), options)?
+    let seen: Vec<u32> = []
+    let mesh = move skin.mesh
+    for k in 0..mesh.indices.len() / 3 {
+        let (a, b, c) = (mesh.indices[k * 3], mesh.indices[k * 3 + 1], mesh.indices[k * 3 + 2])
+        let y = mesh.positions[a.to_u64()].y + mesh.positions[b.to_u64()].y + mesh.positions[c.to_u64()].y
+        let up = mesh.normals[a.to_u64()].y
+        let p = mesh.positions[a.to_u64()]
+        let edge = std.f32.max(p.x.abs(), p.z.abs()) > SIDE * 0.47
+        if !edge && (y > DEPTH * 0.9 || up > 0.0) { seen.push(a); seen.push(b); seen.push(c) }
+    }
+    mesh.indices = move seen
+    // Still blood is almost black; what rises from it is red.
+    let paint = [bloodshot.Paint3D { tint: GROUND.lerp(RED, ui.clamp01((p.y - DEPTH * 1.03) / (DEPTH * 0.55))), source: p } for p in mesh.positions]
+    made.frames.push(g.painted_mesh(move mesh, paint)?)
+}
+
+/// Frames `from` up to `to`, `dt` seconds of liquid time apart. The drop touches the pool at frame 0.
+pub fn bake(mut g: bloodshot.Geometry3D, n: u32, from: u64, to: u64, step: u64, dt: f32) -> Splash needs { bloodshot.Host } fails { bloodshot.Error } {
+    let dx = SIDE / n.to_f32()
+    let cfg = bloodshot.LiquidConfig {
+        nx: n, ny: n * 5 / 8, nz: n, dx, origin: bloodshot.v3(-SIDE * 0.5, 0.0, -SIDE * 0.5)
+        density: 1060.0, viscosity: 0.0065, surface_tension: 0.062, wall_no_slip: 0.0
+        narrow_band_cells: 0.0, preserve_sheets: false, reseed_density: false, max_particles: 2_000_000
+        flip_blend: 0.6, pressure_tol: 0.01, max_substeps: 32
+    }
+    let half = dx * 0.5
+    let parts: Vec<bloodshot.ApicParticle> = []
+    let side = (n * 2).to_u64()
+    let deep = (DEPTH / half).to_u64()
+    for k in 0..side {
+        for j in 0..deep {
+            for i in 0..side {
+                parts.push(bloodshot.ApicParticle { pos: bloodshot.v3((i.to_f32() + 0.5) * half - SIDE * 0.5, (j.to_f32() + 0.5) * half, (k.to_f32() + 0.5) * half - SIDE * 0.5) })
+            }
+        }
+    }
+    let r = (DROP / half).to_i64() + 1
+    let top = DEPTH + DROP + dx
+    for k in -r..r + 1 {
+        for j in -r..r + 1 {
+            for i in -r..r + 1 {
+                let p = bloodshot.v3(i.to_f32() * half, j.to_f32() * half, k.to_f32() * half)
+                if p.length() > DROP { continue }
+                // The tiny unevenness every real drop has: it grows into the crown's points.
+                let a = std.f32.atan2(p.z, p.x)
+                let push = 0.10 * std.f32.sin(a * 11.0 + 0.7) + 0.08 * std.f32.sin(a * 17.0 + 2.1) + 0.06 * std.f32.sin(a * 5.0)
+                let out = p.length() / DROP
+                let j3 = (i * 131 + j * 17 + k * 911).to_f32()
+                parts.push(bloodshot.ApicParticle {
+                    pos: bloodshot.v3(p.x + noise(j3) * half * 0.3, top + p.y, p.z + noise(j3 + 9.0) * half * 0.3)
+                    vel: bloodshot.v3(p.x * push * 150.0 * out, -1.8, p.z * push * 150.0 * out)
+                })
+            }
+        }
+    }
+    let made = Splash { frames: [] }
+    let options = bloodshot.LiquidSurfaceOptions { voxel_size: dx * 0.9, smooth_radius: dx * 2.1, isolated_neighbors: 9, smooth_iters: 3 }
+    for f in 0..to {
+        if f >= from && (f - from) % step == 0 { made.keep(mut g, parts, options, dx)? }
+        let _ = bloodshot.step_liquid_gpu(mut parts, cfg, [], dt)?
+    }
+    made
+}
+
+priv struct Shot { splash: Splash, card: bloodshot.MeshId, ball: bloodshot.MeshId, from: u64, step: u64 }
+/// Frames of falling before the drop touches, and frames in all.
+priv const LEAD: u64 = 37
+priv const LAST: u64 = 188
+
+priv fn v(x: f32, y: f32, z: f32) -> bloodshot.V3 { bloodshot.v3(x, y, z) }
+
+priv fn show(f: Shot, frame: u64, mut stage: bloodshot.Stage) {
+    let card = f.card
+    let u = frame.to_f32() / LAST.to_f32()
+    let polish = bloodshot.Material3D { albedo: RED, roughness: 0.25, clearcoat: 1.0, coat_roughness: 0.03, coat_ior: 1.5 }
+    let red = bloodshot.Material3D { albedo: v(1.0, 1.0, 1.0), roughness: 0.25, clearcoat: 1.0, coat_roughness: 0.03, coat_ior: 1.5 }
+    let cam = bloodshot.Camera3D.photograph(v(0.0, 3.3 + 0.7 * u, 10.6 - 0.5 * u), v(0.0, 1.0, 0.0), 10.8, 0.24, 0.52, 3.4)
+    stage.scene3d.begin(cam, bloodshot.Trace3D {
+        spp: 64u32, bounces: 4u32, sample_key: .Some(98u64), denoise_passes: 2u32, coverage_filter: 0.62
+        environment: v(0.0040, 0.0040, 0.0040), exposure: 1.0
+    })
+    let pose = bloodshot.Transform3D.at(v(0.0, 0.0, 0.0)).scaled(SCALE, SCALE, SCALE)
+    if frame < LEAD {
+        // It comes in fast and slows to a crawl as it touches.
+        let k = (LEAD - frame).to_f32()
+        let y = (DEPTH + DROP) * SCALE + 0.05 + 0.054 * k + 0.0042 * k * k
+        let near = std.f32.max(0.0, k - 0.5)
+        let y2 = (DEPTH + DROP) * SCALE + 0.05 + 0.054 * near + 0.0042 * near * near
+        let r = DROP * SCALE
+        stage.scene3d.moving_instance(f.ball, bloodshot.Transform3D.at(v(0.0, y, 0.0)).scaled(r, r, r), bloodshot.Transform3D.at(v(0.0, y2, 0.0)).scaled(r, r, r), polish)
+    } else {
+        let i = std.num.min<u64>((frame - LEAD - std.num.min<u64>(f.from, frame - LEAD)) / f.step, f.splash.frames.len() - 1)
+        stage.scene3d.instance(f.splash.frames[i], pose, red)
+    }
+    // The pool goes on past the part that was simulated.
+    stage.scene3d.instance(card, bloodshot.Transform3D { origin: v(0.0, DEPTH * SCALE - 0.004, 0.0), x: v(40.0, 0.0, 0.0), y: v(0.0, 0.0, -40.0), z: v(0.0, 1.0, 0.0) }, bloodshot.Material3D { albedo: GROUND, ..red })
+    // Small lights, close: the pool falls off into the dark.
+    let up = v(0.0, 1.0, 0.0)
+    let o = v(0.0, 0.8, 0.0)
+    stage.scene3d.area_light(card, v(-6.6, 4.0, 2.0), o, up, 1.0, 5.0, v(230.0, 218.0, 208.0))
+    stage.scene3d.area_light(card, v(7.0, 2.6, 0.6), o, up, 0.5, 5.0, v(230.0, 150.0, 150.0))
+    stage.scene3d.area_light(card, v(0.0, 5.0, 1.0), o, v(0.0, 0.0, 1.0), 1.8, 0.7, v(60.0, 58.0, 56.0))
+    stage.scene3d.area_light(card, v(0.6, 3.6, 7.0), o, up, 4.0, 1.4, v(16.0, 15.4, 15.0))
+    stage.scene3d.set_light_specular(0.0)
+}
+
+impl bloodshot.Painter for Shot {
+    fn draw(f: Shot, sample: bloodshot.Sample, mut stage: bloodshot.Stage, mut vw: ui.View<bloodshot.PreviewMsg>) {
+        show(f, std.num.min<u64>((bloodshot.secs(sample.t_ns) * 60.0 + 0.01).to_u64(), LAST - 1), mut stage)
+    }
+}
+
+/// A film frame number from the environment: the shot is rendered in short pieces to keep memory low.
+priv fn bound(name: str, other: u64) -> u64 needs { std.sys.Env } {
+    let .Some(text) = std.sys.Env.var(name) else { return other }
+    text.parse_u64() ?? other
+}
+
+priv fn scene() -> bloodshot.Scene<Shot> needs { std.sys.Fs, std.sys.Env, std.sys.Stdio, bloodshot.Host } fails { bloodshot.Error } {
+    let seq = bloodshot.Seq.new()
+    seq.seek(LAST * 1_000_000_000 / 60 + 1)
+    let g = bloodshot.Geometry3D {}
+    let from = bound("SPLASH_FROM", 0)
+    let to = std.num.max<u64>(bound("SPLASH_TO", LAST - LEAD), 1)
+    let step = bound("SPLASH_STEP", 1)
+    let splash = bake(mut g, 144u32, from, to, step, 0.00012)?
+    let card = g.add(bloodshot.Mesh3D.panel())
+    bloodshot.Scene<Shot> {
+        title: "Splash", duration_ns: LAST * 1_000_000_000 / 60 + 1, tl: seq.compile_timeline()?
+        spec: bloodshot.CanvasSpec { deep: true, ..bloodshot.CanvasSpec.hd1080p60() }
+        rig: Shot { splash: move splash, card, ball: g.add(bloodshot.Mesh3D.icosphere(1.0, 5u32)), from, step }, geometry: move g, audio: []
+    }
+}
+
+pub fn main() -> u8 {
+    provide { bloodshot.FilmHost } {
+        try { bloodshot.run_cli(scene()?) } catch {
+            e => { std.sys.Stdio.eprintln("Splash: ${e.detail}"); 1u8 }
+        }
+    }
+}
