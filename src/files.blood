@@ -3,7 +3,8 @@ namespace theme
 
 pub fn write_files(files: Vec<Output>) needs { std.sys.Fs } fails { std.sys.IoError } {
     for file in files {
-        std.sys.Fs.make_dir_all(std.path.parent(file.path) ?? ".")?
+        let folder = std.path.parent(file.path) ?? ""
+        if !folder.is_empty() { std.sys.Fs.make_dir_all(folder)? }
         std.sys.write_text(file.path, file.text)?
     }
 }

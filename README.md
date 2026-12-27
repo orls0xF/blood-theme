@@ -14,7 +14,6 @@
 <p align="center">
   <a href="#install"><b>Install</b></a> &nbsp;·&nbsp;
   <a href="#themes">Themes</a> &nbsp;·&nbsp;
-  <a href="#apps">Apps</a> &nbsp;·&nbsp;
   <a href="CONTRIBUTING.md">Add an app</a>
 </p>
 
@@ -28,20 +27,51 @@ Paste this into Claude Code, Codex, opencode or any other coding agent:
 
 ```text
 Install the Blood theme for my apps: https://github.com/orls0xF/blood-theme
-Follow themes/README.md and ask me which apps and which variant I want.
+Follow its README and ask me which apps and which variant I want.
 ```
 
 ### By hand
 
-[themes/README.md](themes/README.md) has one line for each app. For Ghostty, for example:
+Get the files with `git clone https://github.com/orls0xF/blood-theme`, then find your app. Its name links to its files.
 
-```sh
-git clone https://github.com/orls0xF/blood-theme
-mkdir -p ~/.config/ghostty/themes
-cp blood-theme/themes/terminals/ghostty/blood-* ~/.config/ghostty/themes/
-```
+<!-- install tables: written by `blood run -- build` from targets/ -->
 
-Then put `theme = blood-dark` in the Ghostty config.
+#### Agents
+
+| App | How to install |
+|---|---|
+| [Claude Code](themes/agents/claude-code) | Copy the .json files to ~/.claude/themes, then `/theme`. It leaves the terminal background alone, so use the terminal theme too |
+| [Kilo CLI](themes/agents/kilo) | Copy the .json files to ~/.config/kilo/themes, then `/themes` |
+| [opencode](themes/agents/opencode) | Copy the .json files to ~/.config/opencode/themes, then `/themes`. Needs opencode 2 |
+| [Pi](themes/agents/pi) | Copy the .json files to ~/.pi/agent/themes, then `/settings` > Theme |
+| [T3 Code](themes/agents/t3code) | Settings > Appearance > Create theme > import one of the .json files, or `t3 theme set blood.json` |
+
+#### Editors
+
+| App | How to install |
+|---|---|
+| [Neovim](colors) | Add this repository to your plugin manager, then `:colorscheme blood-dark` |
+| [Sublime Text](themes/editors/sublime) | Copy the .tmTheme files to Packages/User (Preferences: Browse Packages), then UI: Select Color Scheme |
+| [Codex CLI](themes/editors/sublime) | Copy the .tmTheme files to ~/.codex/themes, then `/theme` |
+| [bat, delta](themes/editors/sublime) | Copy the .tmTheme files to `$(bat --config-dir)/themes`, run `bat cache --build`, then `bat --theme=blood-dark` |
+| [tree-sitter CLI](themes/editors/tree-sitter) | Put the `theme` object of a blood-* file in ~/.config/tree-sitter/config.json |
+| [VS Code](themes/editors/vscode) | Run `code --install-extension orls0xF.blood-theme`, or search Blood Theme in Extensions, then Preferences: Color Theme |
+| [Cursor, Windsurf, VSCodium](themes/editors/vscode) | Download theme.vsix from the [latest release](https://github.com/orls0xF/blood-theme/releases/latest), then Extensions: Install from VSIX |
+| [Zed](themes/editors/zed) | Copy themes/blood.json to ~/.config/zed/themes, then `theme selector: toggle` |
+
+#### Terminals
+
+| App | How to install |
+|---|---|
+| [Alacritty](themes/terminals/alacritty) | Copy the blood-* files to ~/.config/alacritty, then set `general.import = ["~/.config/alacritty/blood-dark.toml"]` in alacritty.toml |
+| [Ghostty](themes/terminals/ghostty) | Copy the blood-* files to ~/.config/ghostty/themes, then set `theme = blood-dark` |
+| [iTerm2](themes/terminals/iterm2) | Settings > Profiles > Colors > Color Presets > Import, choose a blood-* file, then pick it in the same menu |
+| [kitty](themes/terminals/kitty) | Copy the blood-* files to ~/.config/kitty/themes, then run `kitten themes` and pick Blood Dark |
+| [Warp](themes/terminals/warp) | Copy the blood-* files to ~/.warp/themes (macOS) or ~/.local/share/warp-terminal/themes (Linux), then Settings > Appearance > Themes |
+| [WezTerm](themes/terminals/wezterm) | Copy the blood-* files to ~/.config/wezterm/colors, then set `config.color_scheme = 'blood-dark'` |
+| [Windows Terminal](themes/terminals/windows-terminal) | Copy blood.json to `%LOCALAPPDATA%\Microsoft\Windows Terminal\Fragments\blood-theme`, restart, then Settings > the profile > Appearance > Color scheme |
+
+<!-- end of install tables -->
 
 ## Themes
 
@@ -51,15 +81,6 @@ Then put `theme = blood-dark` in the Ghostty config.
 | **Blood Dark**: the original Blood look | **Blood Black**: the same look on pure black, for OLED screens |
 | ![Blood Soft](images/blood-soft.svg) | ![Blood Light](images/blood-light.svg) |
 | **Blood Soft**: the same look with more contrast | **Blood Light**: the same look on white |
-
-## Apps
-
-| | |
-|---|---|
-| **[Agents](themes/README.md#agents)** | Claude Code, Codex CLI, Kilo CLI, opencode, Pi, T3 Code |
-| **[Editors](themes/README.md#editors)** | Cursor, Neovim, Sublime Text, VS Code, VSCodium, Windsurf, Zed |
-| **[Terminals](themes/README.md#terminals)** | Alacritty, Ghostty, iTerm2, kitty, Warp, WezTerm, Windows Terminal |
-| **[Tools](themes/README.md#editors)** | bat, delta, tree-sitter CLI |
 
 ## How it works
 

@@ -22,7 +22,7 @@ A new palette is a new file there, plus its name in `themes` of `spec/family.tom
 
 ## Add an app
 
-1. Look for its format in [themes/README.md](themes/README.md). If a target already writes it, add an
+1. Look for its format in the [install tables](README.md#by-hand). If a target already writes it, add an
    `[[app]]` entry to that `target.toml` and stop here.
 2. Create `targets/<editors|agents|terminals>/<name>/target.toml`:
 

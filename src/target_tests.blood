@@ -59,6 +59,7 @@ test "drift names a missing, an edited and a left-over file" {
 priv fn try_target(manifest: str, name: str, template: str) -> str {
     let more: Vec<theme.Output> = [
         theme.Output { path: "LICENSE", text: "MIT" },
+        theme.Output { path: "README.md", text: "<!-- install tables: written by `blood run -- build` from targets/ -->\n<!-- end of install tables -->" },
         theme.Output { path: "targets/k/x/target.toml", text: "docs = \"d\"\napp = [{ name = \"X\", install = \"i\" }]\n$manifest" },
         theme.Output { path: "targets/k/x/_keys.txt", text: "# source\na\nb\n" },
         theme.Output { path: "targets/k/x/$name", text: template.clone() },
