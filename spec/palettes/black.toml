@@ -1,0 +1,8 @@
+# Dark for OLED screens: pure black, where a pixel is off. Everything else is Dark, whatever Dark becomes.
+extends = "dark"
+name = "Black"
+appearance = "dark"
+
+[color]
+black = { hex = "#000000", from = "pure black, our choice" }
+panel = { hex = "#0a0a0a", from = "landing.css --bs-ground" }

@@ -1,0 +1,29 @@
+{
+  "name": "Blood Black",
+  "base": "dark",
+  "overrides": {
+    "claude": "#dc1f3a",
+    "text": "#f2f2f2",
+    "inverseText": "#000000",
+    "inactive": "#898989",
+    "subtle": "#5a5650",
+    "suggestion": "#84b0f0",
+    "permission": "#84b0f0",
+    "remember": "#d1bc8c",
+    "success": "#9ccb7e",
+    "error": "#ff4258",
+    "warning": "#edc478",
+    "merged": "#d394d6",
+    "promptBorder": "#343230",
+    "planMode": "#84b0f0",
+    "autoAccept": "#d394d6",
+    "bashBorder": "#dc1f3a",
+    "diffAdded": "#11170e",
+    "diffRemoved": "#1b0407",
+    "userMessageBackground": "#0a0a0a",
+    "userMessageBackgroundHover": "#191816",
+    "bashMessageBackgroundColor": "#0a0a0a",
+    "memoryBackgroundColor": "#0a0a0a",
+    "selectionBg": "#4b1a26"
+  }
+}

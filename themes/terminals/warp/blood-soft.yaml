@@ -1,0 +1,25 @@
+name: Blood Soft
+accent: '#ff4258'
+cursor: '#ff4258'
+background: '#131211'
+foreground: '#f2f2f2'
+details: darker
+terminal_colors:
+  normal:
+    black: '#2c2d34'
+    red: '#f46e73'
+    green: '#7dcfa1'
+    yellow: '#edc478'
+    blue: '#84b0f0'
+    magenta: '#d394d6'
+    cyan: '#85cfda'
+    white: '#c6c7cb'
+  bright:
+    black: '#80838c'
+    red: '#fc9192'
+    green: '#97e5b8'
+    yellow: '#fada99'
+    blue: '#a2c6fb'
+    magenta: '#e4afe6'
+    cyan: '#a5e4ee'
+    white: '#f1f2f4'

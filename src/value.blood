@@ -10,6 +10,19 @@ pub fn lookup(root: std.json.Value, path: str) -> std.json.Value fails { NotFoun
     at
 }
 
+/// `over` on top of `under`: tables are merged, any other value of `over` wins.
+pub fn merge(under: std.json.Value, over: std.json.Value) -> std.json.Value {
+    let .Object { keys, values } = under else { return over.clone() }
+    let .Object { keys: more, values: added } = over else { return over.clone() }
+    let out = std.json.object()
+    for i in 0..keys.len() {
+        let new = over.get(keys[i]) ?? { out.push(keys[i], values[i].clone()); continue }
+        out.push(keys[i], merge(values[i], new))
+    }
+    for i in 0..more.len() { if under.get_view(more[i]) is .None { out.push(more[i], added[i].clone()) } }
+    out.finish()
+}
+
 /// The text at `path`, or "" when it's missing or not text.
 pub fn text_at(root: std.json.Value, path: str) -> str {
     let found = lookup(root, path) ?? .Null

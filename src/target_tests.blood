@@ -63,7 +63,7 @@ priv fn try_target(manifest: str, name: str, template: str) -> str {
         theme.Output { path: "targets/k/x/_keys.txt", text: "# source\na\nb\n" },
         theme.Output { path: "targets/k/x/$name", text: template.clone() },
     ]
-    let ground: str = r##"{"family":{"id":"x"},"themes":[],"dark":{},"light":null,"one":"#111111","two":"#222222"}"##
+    let ground: str = r##"{"family":{"id":"x"},"themes":[],"pairs":[{"pair":{"id":"x"},"dark":{},"light":null}],"one":"#111111","two":"#222222"}"##
     provide { std.sys.MemFs } {
         try {
             theme.write_files(more)?

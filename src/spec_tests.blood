@@ -40,6 +40,29 @@ test "a palette mistake names the role" {
     }
 }
 
+test "a palette that extends another follows it" {
+    provide { std.sys.Host } {
+        let spec = real_spec()?
+        let dark = "spec/palettes/dark.toml"
+        let black = "spec/palettes/black.toml"
+        assert after(spec, black, "extends = \"dark\"", "").contains("missing role")
+        assert after(spec, black, "extends = \"dark\"", "extends = \"soft\"") == "$black: `soft` extends another palette; extend that one"
+        assert after(spec, black, "hex = \"#0a0a0a\"", "hex = \"#dc1f3a\"").contains("repeats")
+        assert after(spec, black, "\"#000000\", from", "\"#000000\", form").contains("form")
+        assert after(spec, black, "name = \"Black\"", "") == "$black: missing `name`"
+        assert after(spec, dark, "name = \"Dark\"", "") == "$dark: missing `name`"
+
+        let root = theme.load_spec("spec")?.root
+        let themes = theme.lookup(root, "themes")?
+        let ground: Vec<str> = [theme.text_at(themes.at(i) ?? .Null, "surface.ground") for i in 0..themes.len()]
+        let keyword: Vec<str> = [theme.text_at(themes.at(i) ?? .Null, "syntax.keyword") for i in 0..themes.len()]
+        assert ground[1] == "#000000"
+        assert keyword[0] == keyword[1]
+        let pairs = theme.lookup(root, "pairs")?
+        assert [theme.text_at(pairs.at(i) ?? .Null, "pair.name") for i in 0..pairs.len()] == ["Blood", "Blood Black", "Blood Soft"]
+    }
+}
+
 test "a map must send every name of Blood's grammar to the right role" {
     provide { std.sys.Host } {
         let map = "spec/maps/textmate.toml"

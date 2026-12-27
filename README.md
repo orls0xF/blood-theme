@@ -7,10 +7,12 @@ Color themes that look like [blood-lang.org](https://blood-lang.org), for every 
 
 **[Install](themes/README.md)**: every app, its files, and how to select the theme.
 
-| Theme | Colors from |
-|---|---|
-| Blood Dark | The website and the [Blood repository](https://github.com/anomalyco/blood) |
-| Blood Light | [Bloodletter](https://github.com/aewing/bloodletter), also a community project, and Blood's light terminal. The website has no light mode |
+| Theme | For | Colors from |
+|---|---|---|
+| Blood Dark | The look of the website | The website and the [Blood repository](https://github.com/anomalyco/blood) |
+| Blood Black | OLED screens: the background is `#000000` | Blood Dark, on pure black |
+| Blood Soft | Long sessions: brighter text on a lighter background | The dark mode of [Bloodletter](https://github.com/aewing/bloodletter), also a community project |
+| Blood Light | Daylight. The website has no light mode | Bloodletter's light mode and Blood's light terminal |
 
 ## How it works
 

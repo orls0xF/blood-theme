@@ -1,0 +1,38 @@
+# Easier on the eyes than Dark: brighter ink on a lighter ground. The colors come from Bloodletter's
+# dark mode (aewing/bloodletter 3a68ac75). What isn't here, such as the terminal colors, is Dark.
+extends = "dark"
+name = "Soft"
+appearance = "dark"
+
+[color]
+window = { hex = "#1a1918", from = "bloodletter monaco.js active line" }
+wine   = { hex = "#35121b", from = "bloodletter app.css --wash" }
+plum   = { hex = "#5a1a28", from = "bloodletter monaco.js selection" }
+line   = { hex = "#2c2b2a", from = "bloodletter app.css --line" }
+smoke  = { hex = "#8f8f8f", from = "bloodletter monaco.js comment" }
+red    = { hex = "#e8324c", from = "bloodletter app.css --stamp" }
+hot    = { hex = "#fb3652", from = "bloodletter app.css --stamp, brightness(1.08)" }
+stone  = { hex = "#b5aca4", from = "bloodletter monaco.js type" }
+sand   = { hex = "#e0cd9a", from = "bloodletter monaco.js string" }
+moss   = { hex = "#93c47f", from = "bloodletter app.css --good" }
+
+[surface]
+ground = "{color.panel}"
+raised = "{color.window}"
+inset = "{color.rule}"
+
+[text]
+code = "{color.paper}"
+
+[border]
+focus = "{color.bright}"
+
+[selection]
+on_solid = "{color.black}"
+
+[syntax]
+keyword = "{color.bright}"
+function = "{color.paper}"
+attribute = "{color.smoke}"
+punctuation = "{color.smoke}"
+comment = "{color.smoke}"

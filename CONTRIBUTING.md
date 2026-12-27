@@ -14,6 +14,9 @@ Never edit `themes/` or `colors/`. Commit them together with your change.
 Edit `spec/palettes/`. Each color is written once, with its source. The build refuses a palette that
 misses a role, breaks a contrast limit of `spec/roles.toml`, or makes two states look the same.
 
+A palette with `extends = "dark"` holds only what differs from Dark, so a change to Dark reaches it too.
+A new palette is a new file there, plus its name in `themes` of `spec/family.toml`.
+
 ## Add an app
 
 1. Look for its format in [themes/README.md](themes/README.md). If a target already writes it, add an
@@ -27,7 +30,8 @@ misses a role, breaks a contrast limit of `spec/roles.toml`, or makes two states
        install = "Copy the {{family.id}}-* files to ~/.config/ghostty/themes, then set `theme = {{family.id}}-dark`"
 
 3. Put the app's theme file next to it and write a role from `spec/roles.toml` wherever it has a color.
-   `{{id}}` in the file name gives one file per theme, `{{family.id}}` one file for both:
+   `{{id}}` in the file name gives one file per theme, `{{family.id}}` one file for all of them, and
+   `{{pair.id}}` one per dark theme with the light one next to it, for apps that switch by themselves:
 
        targets/terminals/ghostty/{{id}}
 
@@ -51,15 +55,15 @@ There is nothing to register and no Blood to write.
 
 | Write | Get |
 |---|---|
-| `{{surface.ground}}` | The value: a role, `id`, `name`, `appearance`, or `family.*` from `spec/family.toml` |
+| `{{surface.ground}}` | The value: a role, `id`, `name`, `appearance`, `pair.name`, or `family.*` from `spec/family.toml` |
 | `{{x \| alpha 40}}` | 40% of its opacity. Needs `alpha = true` in target.toml, or an `over` after it |
 | `{{x \| over surface.ground}}` | The opaque color you see when x lies on that role |
-| `{{x \| pair}}` | `{ "dark": "..", "light": ".." }`, or one string if there is no light theme |
+| `{{x \| pair}}` | `{ "dark": "..", "light": ".." }`, or one string if there is no light theme. In a `{{pair.id}}` file |
 | `{{x \| map dark=vs-dark light=vs}}` | The app's own word. `else=` catches the rest |
 | `{{x \| channel red}}` | Red, green or blue from 0 to 1, for formats without hex |
 | `{{names \| json}}`, `{{names \| join ,}}` | A list |
 | `{{#each themes ,}} .. {{/each}}` | Once per item, with an optional separator. Also `textmate` and `treesitter` (rows of `names`, `color`, `font`). A plain item is `{{it}}` |
-| `{{#with light}} .. {{/with}}` | Names resolve in that theme. Nothing if there is none. Also `dark` |
+| `{{#with light}} .. {{/with}}` | Names resolve in that theme. Nothing if there is none. Also `dark`. In a `{{pair.id}}` file |
 | `{{> _colors.json}}` | Another file of the folder. Names that start with `_` are used, not written |
 
 A format that needs more than this gets a new filter in `src/template.blood`, not conditions.

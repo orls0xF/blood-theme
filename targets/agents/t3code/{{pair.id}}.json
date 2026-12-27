@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "name": "{{family.name}}",
+  "name": "{{pair.name}}",
   {{#with dark}}
   "appearance": "dark",
   "canvas": "{{surface.chrome}}",

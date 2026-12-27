@@ -24,6 +24,16 @@
         "path": "./themes/blood-dark-color-theme.json"
       },
       {
+        "label": "Blood Black",
+        "uiTheme": "vs-dark",
+        "path": "./themes/blood-black-color-theme.json"
+      },
+      {
+        "label": "Blood Soft",
+        "uiTheme": "vs-dark",
+        "path": "./themes/blood-soft-color-theme.json"
+      },
+      {
         "label": "Blood Light",
         "uiTheme": "vs",
         "path": "./themes/blood-light-color-theme.json"

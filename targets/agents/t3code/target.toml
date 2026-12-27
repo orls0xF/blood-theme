@@ -2,10 +2,10 @@ docs = "https://github.com/pingdotgg/t3code/blob/main/docs/user/appearance.md"
 
 [[app]]
 name = "T3 Code"
-install = "Settings > Appearance > Create theme > import {{family.id}}.json, or `t3 theme set {{family.id}}.json`"
+install = "Settings > Appearance > Create theme > import one of the .json files, or `t3 theme set {{family.id}}.json`"
 
 [[keys]]
-file = "{{family.id}}.json"
+file = "{{pair.id}}.json"
 at = ["colors", "variants.light"]
 list = "_roles.txt"
 complete = true

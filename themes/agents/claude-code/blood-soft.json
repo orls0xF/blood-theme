@@ -1,0 +1,29 @@
+{
+  "name": "Blood Soft",
+  "base": "dark",
+  "overrides": {
+    "claude": "#e8324c",
+    "text": "#f2f2f2",
+    "inverseText": "#0a0a0a",
+    "inactive": "#8f8f8f",
+    "subtle": "#5a5650",
+    "suggestion": "#84b0f0",
+    "permission": "#84b0f0",
+    "remember": "#e0cd9a",
+    "success": "#93c47f",
+    "error": "#ff4258",
+    "warning": "#edc478",
+    "merged": "#d394d6",
+    "promptBorder": "#343230",
+    "planMode": "#84b0f0",
+    "autoAccept": "#d394d6",
+    "bashBorder": "#e8324c",
+    "diffAdded": "#22271d",
+    "diffRemoved": "#2d1618",
+    "userMessageBackground": "#1a1918",
+    "userMessageBackgroundHover": "#222120",
+    "bashMessageBackgroundColor": "#1a1918",
+    "memoryBackgroundColor": "#1a1918",
+    "selectionBg": "#5a1a28"
+  }
+}

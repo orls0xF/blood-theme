@@ -119,7 +119,7 @@ priv fn Target.render(t: Target, spec: Spec) -> Vec<Output> needs { std.sys.Fs }
         let missing = [role.clone() for role in group if !named.contains(role)]
         if missing.len() > 0 && missing.len() < group.len() { fail Fault.at(t.dir, "never uses ${std.text.join(missing, ", ")}, but does use its group") }
     }
-    let light = lookup(spec.root, "light") ?? .Null
+    let light = lookup((lookup(spec.root, "pairs") ?? .Null).at(0) ?? .Null, "light") ?? .Null
     let setup = Setup { parts, alpha: t.manifest.alpha }
     let out: Vec<Output> = []
     for name in t.files {
@@ -143,19 +143,21 @@ priv fn Target.render(t: Target, spec: Spec) -> Vec<Output> needs { std.sys.Fs }
 /// Files whose name starts with _ are parts and key lists. They are used, not written.
 pub fn is_private(path: str) -> bool { (std.path.file_name(path) ?? "").starts_with("_") }
 
-/// A name with `{{id}}` stands for one file per theme; any other name, `{{family.id}}` or none, is
-/// one file for the family.
+/// A name with `{{id}}` stands for one file per theme and `{{pair.id}}` for one per pair of dark and
+/// light; any other name, `{{family.id}}` or none, is one file for the family.
 pub fn expand(name: str, scope: Vec<std.json.Value>) -> Vec<(str, Vec<std.json.Value>)> {
     let family = scope[0].clone()
     let path = name.replace("{{family.id}}", text_at(family, "family.id"))
-    if !path.contains("{{id}}") { return [(path, scope.clone())] }
+    let paired = path.contains("{{pair.id}}")
+    if !paired && !path.contains("{{id}}") { return [(path, scope.clone())] }
+    let hole = if paired { "pair.id" } else { "id" }
+    let items = lookup(family, if paired { "pairs" } else { "themes" }) ?? .Null
     let out: Vec<(str, Vec<std.json.Value>)> = []
-    let themes = lookup(family, "themes") ?? .Null
-    for i in 0..themes.len() {
-        let theme = themes.at(i) ?? .Null
+    for i in 0..items.len() {
+        let item = items.at(i) ?? .Null
         let inner = scope.clone()
-        inner.push(theme.clone())
-        out.push((path.replace("{{id}}", text_at(theme, "id")), inner))
+        inner.push(item.clone())
+        out.push((path.replace("{{".concat(hole).concat("}}"), text_at(item, hole)), inner))
     }
     out
 }

@@ -54,7 +54,8 @@ priv struct Rule {
 }
 
 pub struct Spec {
-    /// What a template sees: `family`, `themes`, and the pair `dark` and `light` (null when there is none).
+    /// What a template sees: `family`, `themes`, and `pairs`: each dark theme as `dark`, with the same
+    /// `light` (null when there is none) and the `pair.id` and `pair.name` of the two together.
     pub root: std.json.Value,
     /// Lists of roles that a target must use together or not at all.
     pub whole: Vec<Vec<str>>,
@@ -75,20 +76,19 @@ pub fn load_spec(dir: str) -> Spec needs { std.sys.Fs } fails { Fault } {
     for name in names { maps.push((name.clone(), load_map("$dir/maps/$name.toml", roles)?)) }
 
     let themes: Vec<std.json.Value> = []
-    let dark: std.json.Value = .Null
+    let darks: Vec<std.json.Value> = []
     let light: std.json.Value = .Null
     for file in family.themes {
-        let theme = load_palette(family, "$dir/palettes/$file.toml", file, roles, maps)?
-        if text_at(theme, "appearance") == "dark" && dark is .Null { dark = theme.clone() }
+        let theme = load_palette(family, "$dir/palettes", file, roles, maps)?
+        if text_at(theme, "appearance") == "dark" { darks.push(theme.clone()) }
         if text_at(theme, "appearance") == "light" && light is .Null { light = theme.clone() }
         themes.push(theme)
     }
-    if dark is .Null { fail Fault.at(family_file, "`themes` needs a dark palette") }
+    if darks.is_empty() { fail Fault.at(family_file, "`themes` needs a dark palette") }
     let root = std.json.object()
     root.push("family", family_value)
     root.push("themes", list(themes))
-    root.push("dark", dark)
-    root.push("light", light)
+    root.push("pairs", list([pair_of(family, darks[i], light, i == 0) for i in 0..darks.len()]))
 
     let whole: Vec<Vec<str>> = []
     for group in roles.whole {
@@ -98,14 +98,40 @@ pub fn load_spec(dir: str) -> Spec needs { std.sys.Fs } fails { Fault } {
     Spec { root: root.finish(), whole }
 }
 
+/// The first pair is the family's own, so it has the plain name.
+priv fn pair_of(family: Family, dark: std.json.Value, light: std.json.Value, first: bool) -> std.json.Value {
+    let names = std.json.object()
+    names.push("id", .Str(if first { family.id.clone() } else { text_at(dark, "id") }))
+    names.push("name", .Str(if first { family.name.clone() } else { text_at(dark, "name") }))
+    let pair = std.json.object()
+    pair.push("pair", names.finish())
+    pair.push("dark", dark)
+    pair.push("light", light)
+    pair.finish()
+}
+
+/// A palette file, on top of the one it `extends`.
+priv fn read_palette(dir: str, short: str, roles: Roles) -> std.json.Value needs { std.sys.Fs } fails { Fault } {
+    let file = "$dir/$short.toml"
+    let own = read_toml(file)?
+    refuse_unknown(own, roles, file)?
+    if text_at(own, "name").is_empty() { fail Fault.at(file, "missing `name`") }
+    let base = text_at(own, "extends")
+    if base.is_empty() { return own }
+    let under = read_toml("$dir/$base.toml")?
+    if !text_at(under, "extends").is_empty() { fail Fault.at(file, "`$base` extends another palette; extend that one") }
+    let all = merge(under, own)
+    refuse_unknown(all, roles, file)?
+    all
+}
+
 /// One theme: `id`, `name`, `appearance`, every role as `group: { role: "#hex" }`, and each map as a
 /// list of rows with `names`, `role`, `color` and `font`.
-priv fn load_palette(family: Family, file: str, short: str, roles: Roles, maps: Vec<(str, Vec<Rule>)>) -> std.json.Value needs { std.sys.Fs } fails { Fault } {
-    let raw = read_toml(file)?
-    refuse_unknown(raw, roles, file)?
+priv fn load_palette(family: Family, dir: str, short: str, roles: Roles, maps: Vec<(str, Vec<Rule>)>) -> std.json.Value needs { std.sys.Fs } fails { Fault } {
+    let file = "$dir/$short.toml"
+    let raw = read_palette(dir, short, roles)?
     let appearance = text_at(raw, "appearance")
     if appearance != "dark" && appearance != "light" { fail Fault.at(file, "`appearance` must be dark or light") }
-    if text_at(raw, "name").is_empty() { fail Fault.at(file, "missing `name`") }
 
     let theme = std.json.object()
     theme.push("id", .Str("${family.id}-$short"))
@@ -154,7 +180,7 @@ priv fn refuse_unknown(raw: std.json.Value, roles: Roles, file: str) fails { Fau
     let .Object { keys, values } = raw else { return }
     for i in 0..keys.len() {
         let key = keys[i]
-        if key == "name" || key == "appearance" { continue }
+        if key == "name" || key == "appearance" || key == "extends" { continue }
         let .Object { keys: names, values: entries } = values[i] else { fail Fault.at(file, "unknown entry `$key`") }
         if key == "color" {
             let seen: Map<str, str> = Map.new()
