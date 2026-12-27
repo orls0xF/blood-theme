@@ -1,0 +1,4 @@
+# The logo and the pictures in README.md. Not an app, so it says where the files go instead.
+docs = "https://developer.mozilla.org/en-US/docs/Web/SVG"
+app = []
+out = "images"

@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 372" role="img" aria-label="{{name}}">
+  <rect x="0.5" y="0.5" width="639" height="371" rx="10" fill="{{surface.ground}}" stroke="{{border.default}}"/>
+  <path d="M0.5 38V10.5a10 10 0 0 1 10-10h619a10 10 0 0 1 10 10V38z" fill="{{surface.chrome}}" stroke="{{border.default}}"/>
+  <rect x="1" y="142" width="638" height="24" fill="{{surface.raised}}"/>
+  <rect x="1" y="262" width="638" height="24" fill="{{diff.removed | over surface.ground}}"/>
+  <rect x="1" y="286" width="638" height="24" fill="{{diff.added | over surface.ground}}"/>
+  <g font-family="OpenMono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14">
+    <text x="20" y="25" font-weight="700" fill="{{text.primary}}">{{name}}</text>
+    <text x="620" y="25" text-anchor="end" fill="{{text.tertiary}}">transfuse.blood</text>
+    <g fill="{{syntax.punctuation}}">
+      <text x="56" y="63" font-style="italic" fill="{{syntax.comment}}">/// One palette. Every app that can read it.</text>
+      <text x="56" y="87"><tspan fill="{{syntax.attribute}}">@derive</tspan>(<tspan fill="{{syntax.type}}">Copy</tspan>, <tspan fill="{{syntax.type}}">Eq</tspan>)</text>
+      <text x="56" y="111"><tspan fill="{{syntax.keyword}}">pub struct</tspan> <tspan fill="{{syntax.type}}">Blood</tspan> { <tspan fill="{{syntax.keyword}}">pub</tspan> <tspan fill="{{syntax.plain}}">red</tspan>: <tspan fill="{{syntax.type}}">Color</tspan> }</text>
+      <text x="56" y="159"><tspan fill="{{syntax.keyword}}">pub fn</tspan> <tspan fill="{{syntax.function}}">transfuse</tspan>(<tspan fill="{{syntax.plain}}">apps</tspan>: <tspan fill="{{syntax.type}}">Vec</tspan>&lt;<tspan fill="{{syntax.type}}">App</tspan>&gt;) <tspan fill="{{syntax.keyword}}">fails</tspan> { <tspan fill="{{syntax.type}}">Fault</tspan> } {</text>
+      <text x="56" y="183">&#xa0;&#xa0;&#xa0;&#xa0;<tspan fill="{{syntax.keyword}}">for</tspan> <tspan fill="{{syntax.plain}}">app</tspan> <tspan fill="{{syntax.keyword}}">in</tspan> <tspan fill="{{syntax.plain}}">apps</tspan> {</text>
+      <text x="56" y="207">&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;<tspan fill="{{syntax.keyword}}">if</tspan> <tspan fill="{{syntax.plain}}">app</tspan>.<tspan fill="{{syntax.function}}">pulse</tspan>() == <tspan fill="{{syntax.number}}">0</tspan> { <tspan fill="{{syntax.keyword}}">fail</tspan> <tspan fill="{{syntax.type}}">Fault</tspan>.<tspan fill="{{syntax.function}}">at</tspan>(<tspan fill="{{syntax.string}}">"no color"</tspan>) }</text>
+      <text x="56" y="231">&#xa0;&#xa0;&#xa0;&#xa0;}</text>
+      <text x="56" y="255">}</text>
+      <text x="36" y="279"><tspan fill="{{status.error}}">-</tspan> <tspan fill="{{syntax.plain}}">keyword</tspan> = <tspan fill="{{syntax.string}}">"grey"</tspan></text>
+      <text x="36" y="303"><tspan fill="{{status.success}}">+</tspan> <tspan fill="{{syntax.plain}}">keyword</tspan> = <tspan fill="{{syntax.string}}">"{{syntax.keyword}}"</tspan></text>
+    </g>
+  </g>
+  <g>
+    <circle cx="44" cy="341" r="9" fill="{{ansi.black}}"/>
+    <circle cx="72" cy="341" r="9" fill="{{ansi.red}}"/>
+    <circle cx="100" cy="341" r="9" fill="{{ansi.green}}"/>
+    <circle cx="128" cy="341" r="9" fill="{{ansi.yellow}}"/>
+    <circle cx="156" cy="341" r="9" fill="{{ansi.blue}}"/>
+    <circle cx="184" cy="341" r="9" fill="{{ansi.magenta}}"/>
+    <circle cx="212" cy="341" r="9" fill="{{ansi.cyan}}"/>
+    <circle cx="240" cy="341" r="9" fill="{{ansi.white}}"/>
+    <circle cx="400" cy="341" r="9" fill="{{ansi.bright_black}}"/>
+    <circle cx="428" cy="341" r="9" fill="{{ansi.bright_red}}"/>
+    <circle cx="456" cy="341" r="9" fill="{{ansi.bright_green}}"/>
+    <circle cx="484" cy="341" r="9" fill="{{ansi.bright_yellow}}"/>
+    <circle cx="512" cy="341" r="9" fill="{{ansi.bright_blue}}"/>
+    <circle cx="540" cy="341" r="9" fill="{{ansi.bright_magenta}}"/>
+    <circle cx="568" cy="341" r="9" fill="{{ansi.bright_cyan}}"/>
+    <circle cx="596" cy="341" r="9" fill="{{ansi.bright_white}}"/>
+  </g>
+</svg>

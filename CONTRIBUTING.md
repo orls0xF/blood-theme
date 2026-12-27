@@ -7,7 +7,7 @@ Install the latest [Blood](https://blood-lang.org), then run everything from the
     blood test              check them
     blood run -- verify     let the real apps load them (needs those apps)
 
-Never edit `themes/` or `colors/`. Commit them together with your change.
+Never edit `themes/`, `colors/` or `images/`. Commit them together with your change.
 
 ## Change a color
 

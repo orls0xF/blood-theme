@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 372" role="img" aria-label="Blood Soft">
+  <rect x="0.5" y="0.5" width="639" height="371" rx="10" fill="#131211" stroke="#2c2b2a"/>
+  <path d="M0.5 38V10.5a10 10 0 0 1 10-10h619a10 10 0 0 1 10 10V38z" fill="#0a0a0a" stroke="#2c2b2a"/>
+  <rect x="1" y="142" width="638" height="24" fill="#1a1918"/>
+  <rect x="1" y="262" width="638" height="24" fill="#2d1618"/>
+  <rect x="1" y="286" width="638" height="24" fill="#22271d"/>
+  <g font-family="OpenMono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14">
+    <text x="20" y="25" font-weight="700" fill="#f2f2f2">Blood Soft</text>
+    <text x="620" y="25" text-anchor="end" fill="#8f8f8f">transfuse.blood</text>
+    <g fill="#8f8f8f">
+      <text x="56" y="63" font-style="italic" fill="#8f8f8f">/// One palette. Every app that can read it.</text>
+      <text x="56" y="87"><tspan fill="#8f8f8f">@derive</tspan>(<tspan fill="#b5aca4">Copy</tspan>, <tspan fill="#b5aca4">Eq</tspan>)</text>
+      <text x="56" y="111"><tspan fill="#ff4258">pub struct</tspan> <tspan fill="#b5aca4">Blood</tspan> { <tspan fill="#ff4258">pub</tspan> <tspan fill="#f2f2f2">red</tspan>: <tspan fill="#b5aca4">Color</tspan> }</text>
+      <text x="56" y="159"><tspan fill="#ff4258">pub fn</tspan> <tspan fill="#f2f2f2">transfuse</tspan>(<tspan fill="#f2f2f2">apps</tspan>: <tspan fill="#b5aca4">Vec</tspan>&lt;<tspan fill="#b5aca4">App</tspan>&gt;) <tspan fill="#ff4258">fails</tspan> { <tspan fill="#b5aca4">Fault</tspan> } {</text>
+      <text x="56" y="183">&#xa0;&#xa0;&#xa0;&#xa0;<tspan fill="#ff4258">for</tspan> <tspan fill="#f2f2f2">app</tspan> <tspan fill="#ff4258">in</tspan> <tspan fill="#f2f2f2">apps</tspan> {</text>
+      <text x="56" y="207">&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;<tspan fill="#ff4258">if</tspan> <tspan fill="#f2f2f2">app</tspan>.<tspan fill="#f2f2f2">pulse</tspan>() == <tspan fill="#e0cd9a">0</tspan> { <tspan fill="#ff4258">fail</tspan> <tspan fill="#b5aca4">Fault</tspan>.<tspan fill="#f2f2f2">at</tspan>(<tspan fill="#e0cd9a">"no color"</tspan>) }</text>
+      <text x="56" y="231">&#xa0;&#xa0;&#xa0;&#xa0;}</text>
+      <text x="56" y="255">}</text>
+      <text x="36" y="279"><tspan fill="#ff4258">-</tspan> <tspan fill="#f2f2f2">keyword</tspan> = <tspan fill="#e0cd9a">"grey"</tspan></text>
+      <text x="36" y="303"><tspan fill="#93c47f">+</tspan> <tspan fill="#f2f2f2">keyword</tspan> = <tspan fill="#e0cd9a">"#ff4258"</tspan></text>
+    </g>
+  </g>
+  <g>
+    <circle cx="44" cy="341" r="9" fill="#2c2d34"/>
+    <circle cx="72" cy="341" r="9" fill="#f46e73"/>
+    <circle cx="100" cy="341" r="9" fill="#7dcfa1"/>
+    <circle cx="128" cy="341" r="9" fill="#edc478"/>
+    <circle cx="156" cy="341" r="9" fill="#84b0f0"/>
+    <circle cx="184" cy="341" r="9" fill="#d394d6"/>
+    <circle cx="212" cy="341" r="9" fill="#85cfda"/>
+    <circle cx="240" cy="341" r="9" fill="#c6c7cb"/>
+    <circle cx="400" cy="341" r="9" fill="#80838c"/>
+    <circle cx="428" cy="341" r="9" fill="#fc9192"/>
+    <circle cx="456" cy="341" r="9" fill="#97e5b8"/>
+    <circle cx="484" cy="341" r="9" fill="#fada99"/>
+    <circle cx="512" cy="341" r="9" fill="#a2c6fb"/>
+    <circle cx="540" cy="341" r="9" fill="#e4afe6"/>
+    <circle cx="568" cy="341" r="9" fill="#a5e4ee"/>
+    <circle cx="596" cy="341" r="9" fill="#f1f2f4"/>
+  </g>
+</svg>
