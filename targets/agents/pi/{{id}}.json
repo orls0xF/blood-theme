@@ -19,7 +19,7 @@
     "scrollbarThumb": "{{text.tertiary}}",
     "searchMatchBg": "{{search.match | over surface.ground}}",
     "searchMatchText": "{{text.primary}}",
-    "userMessageBg": "{{surface.inset}}",
+    "userMessageBg": "{{surface.selected}}",
     "userMessageText": "{{text.primary}}",
     "customMessageBg": "{{surface.raised}}",
     "customMessageText": "{{text.secondary}}",

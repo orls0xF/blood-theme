@@ -8,7 +8,7 @@ ground = "Editor and terminal background"
 chrome = "Window frame: sidebar, title bar, status bar"
 raised = "Menus, popups, active line"
 inset = "Inputs, hover, code chips"
-selected = "Selected list row, matched bracket"
+selected = "Selected list row, matched bracket, your own message in a chat"
 
 [roles.text]
 primary = "Interface text"
@@ -97,6 +97,11 @@ text = ["text.secondary", "text.tertiary", "syntax.type", "syntax.string", "synt
 on = "surface.ground"
 min = 3.5
 text = ["syntax.keyword", "syntax.comment", "syntax.punctuation"]
+
+[[contrast]]
+on = "surface.selected"
+min = 7.0
+text = ["text.primary"]
 
 [[contrast]]
 on = "accent.base"

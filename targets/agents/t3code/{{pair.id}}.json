@@ -6,8 +6,8 @@
   "canvas": "{{surface.chrome}}",
   "accent": "{{accent.base}}",
   "colors": {{> _colors.json}},
-  "css": "::selection { background: {{selection.solid}}; color: {{selection.on_solid}}; }",
   {{/with}}
+  "css": "{{#with dark}}{{> _css.txt}}{{/with}}{{#with light}} :root:not(.dark) { {{> _css.txt}} }{{/with}}",
   {{#with light}}
   "variants": { "light": {{> _colors.json}} },
   {{/with}}

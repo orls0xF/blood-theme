@@ -20,8 +20,8 @@
     "bashBorder": "{{accent.base}}",
     "diffAdded": "{{diff.added | over surface.ground}}",
     "diffRemoved": "{{diff.removed | over surface.ground}}",
-    "userMessageBackground": "{{surface.raised}}",
-    "userMessageBackgroundHover": "{{surface.inset}}",
+    "userMessageBackground": "{{surface.selected}}",
+    "userMessageBackgroundHover": "{{selection.background}}",
     "bashMessageBackgroundColor": "{{surface.raised}}",
     "memoryBackgroundColor": "{{surface.raised}}",
     "selectionBg": "{{selection.background}}"

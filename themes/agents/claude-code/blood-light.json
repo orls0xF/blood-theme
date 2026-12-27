@@ -20,8 +20,8 @@
     "bashBorder": "#dc1f3a",
     "diffAdded": "#e7ece5",
     "diffRemoved": "#f6e4e5",
-    "userMessageBackground": "#f1efec",
-    "userMessageBackgroundHover": "#eae8e5",
+    "userMessageBackground": "#f7d9de",
+    "userMessageBackgroundHover": "#f3c3cb",
     "bashMessageBackgroundColor": "#f1efec",
     "memoryBackgroundColor": "#f1efec",
     "selectionBg": "#f3c3cb"
