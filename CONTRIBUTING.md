@@ -1,8 +1,8 @@
 # Contributing
 
-Install [Blood](https://blood-lang.org) 0.0.25, then run everything from the repository root:
+Install the latest [Blood](https://blood-lang.org), then run everything from the repository root:
 
-    blood pkg fetch
+    blood pkg update        get Blood's packages; again after each Blood update
     blood run -- build      write the theme files
     blood test              check them
     blood run -- verify     let the real apps load them (needs those apps)

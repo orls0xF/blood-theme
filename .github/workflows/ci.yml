@@ -9,19 +9,27 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: anomalyco/blood/.github/actions/setup-blood@427981f4d5a53da52eaa1f70b75170bd23c2de46 # v0.0.25
-      - run: blood pkg fetch
-      - run: blood --frozen run -- check
-      - run: blood --frozen test
-      - run: blood --frozen lint
+      - name: Install the latest Blood
+        run: |
+          curl -fsSLo "$RUNNER_TEMP/install.sh" https://github.com/anomalyco/blood/raw/HEAD/tools/install/install.sh
+          sh "$RUNNER_TEMP/install.sh"
+          echo "$HOME/.blood/bin" >> "$GITHUB_PATH"
+      - run: blood pkg update
+      - run: blood run -- check
+      - run: blood test
+      - run: blood lint
   apps:
     runs-on: macos-15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: anomalyco/blood/.github/actions/setup-blood@427981f4d5a53da52eaa1f70b75170bd23c2de46 # v0.0.25
+      - name: Install the latest Blood
+        run: |
+          curl -fsSLo "$RUNNER_TEMP/install.sh" https://github.com/anomalyco/blood/raw/HEAD/tools/install/install.sh
+          sh "$RUNNER_TEMP/install.sh"
+          echo "$HOME/.blood/bin" >> "$GITHUB_PATH"
       - run: brew install neovim && brew install --cask ghostty
       - run: echo /Applications/Ghostty.app/Contents/MacOS >> "$GITHUB_PATH"
-      - run: blood pkg fetch
-      - run: blood --frozen run -- verify
+      - run: blood pkg update
+      - run: blood run -- verify
       - run: npx -y @vscode/vsce@4.1.1 package --no-dependencies
         working-directory: themes/editors/vscode

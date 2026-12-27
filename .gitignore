@@ -1,2 +1,4 @@
 .blood/
+# Pins one Blood release. We follow the latest.
+package.lock
 *.vsix

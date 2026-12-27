@@ -3,7 +3,6 @@ Package {
     name: "theme"
     src: "src"
     entry: "theme.main"
-    toolchain: "0.0.25"
     caps: [.Fs, .Stdio, .Env, .Process]
     deps: [
         Dep { name: "toml", source: .Blood }
