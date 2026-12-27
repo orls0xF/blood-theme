@@ -18,9 +18,7 @@
   <a href="CONTRIBUTING.md">Add an app</a>
 </p>
 
-<p align="center">
-  <img src="film/same-blood.webp" width="100%" alt="A drop of blood falls on Zed, T3 Code, Claude Code and Ghostty. Each one turns from grey to the colors of the theme.">
-</p>
+https://github.com/user-attachments/assets/e0fee0da-defa-4535-ab51-91b5d3c5f0d5
 
 ## Install
 
