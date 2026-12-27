@@ -81,6 +81,12 @@ highlight Error guifg={{status.error}} guibg=NONE
 " Tree-sitter
 {{#each treesitter}}{{#each names}}highlight @{{it}} guifg={{color}} gui={{font | map italic=italic bold=bold else=NONE}}
 {{/each}}{{/each}}
+" Components: JSX calls them @tag and calls HTML @tag.builtin. Vue's come from its language server.
+highlight @tag.builtin guifg={{syntax.keyword}}
+highlight @tag.tsx guifg={{syntax.type}}
+highlight @tag.javascript guifg={{syntax.type}}
+highlight @lsp.type.component guifg={{syntax.type}}
+
 " :terminal
 let g:terminal_color_0 = "{{ansi.black}}"
 let g:terminal_color_1 = "{{ansi.red}}"

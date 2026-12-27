@@ -1,6 +1,6 @@
 id = "blood-theme"
 name = "Blood Theme"
-version = "0.1.0"
+version = "0.1.1"
 schema_version = 1
 authors = ["blood-theme contributors"]
 description = "Unofficial color theme based on blood-lang.org. Not affiliated with the Blood project."

@@ -209,6 +209,21 @@
     "terminal.ansiWhite": "{{ansi.white}}",
     "terminal.ansiBrightWhite": "{{ansi.bright_white}}"
   },
+  "semanticTokenColors": {
+    "component": "{{syntax.type}}",
+    "variable.readonly:typescript": "{{syntax.plain}}",
+    "variable.readonly:typescriptreact": "{{syntax.plain}}",
+    "variable.readonly:javascript": "{{syntax.plain}}",
+    "variable.readonly:javascriptreact": "{{syntax.plain}}",
+    "variable.readonly:vue": "{{syntax.plain}}",
+    "variable.readonly:svelte": "{{syntax.plain}}",
+    "property.readonly:typescript": "{{syntax.plain}}",
+    "property.readonly:typescriptreact": "{{syntax.plain}}",
+    "property.readonly:javascript": "{{syntax.plain}}",
+    "property.readonly:javascriptreact": "{{syntax.plain}}",
+    "property.readonly:vue": "{{syntax.plain}}",
+    "property.readonly:svelte": "{{syntax.plain}}"
+  },
   "tokenColors": [
     {{#each textmate ,}}
     { "scope": {{names | json}}, "settings": { "foreground": "{{color}}", "fontStyle": "{{font}}" } }

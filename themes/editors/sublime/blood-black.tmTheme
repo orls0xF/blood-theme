@@ -29,12 +29,12 @@
       <dict><key>foreground</key><string>#dc1f3a</string><key>fontStyle</key><string></string></dict>
     </dict>
     <dict>
-      <key>scope</key><string>entity.name.type, entity.name.class, entity.other.inherited-class, support.type, support.class, storage.type.primitive, storage.type.numeric, variable.other.enummember, variable.other.constant, constant.other, entity.other.attribute-name</string>
+      <key>scope</key><string>entity.name.type, entity.name.class, entity.other.inherited-class, support.type, support.class, storage.type.primitive, storage.type.numeric, variable.other.enummember, variable.other.constant, constant.other, entity.other.attribute-name, entity.name.constant, support.constant</string>
       <key>settings</key>
       <dict><key>foreground</key><string>#a8a195</string><key>fontStyle</key><string></string></dict>
     </dict>
     <dict>
-      <key>scope</key><string>entity.name.function, support.function, variable.function</string>
+      <key>scope</key><string>entity.name.function, entity.name.command, support.function, variable.function</string>
       <key>settings</key>
       <dict><key>foreground</key><string>#ffffff</string><key>fontStyle</key><string></string></dict>
     </dict>
@@ -54,12 +54,12 @@
       <dict><key>foreground</key><string>#d1bc8c</string><key>fontStyle</key><string></string></dict>
     </dict>
     <dict>
-      <key>scope</key><string>punctuation, meta.brace, keyword.operator</string>
+      <key>scope</key><string>punctuation, meta.brace, keyword.operator, entity.name.operator, support.other.parenthesis</string>
       <key>settings</key>
       <dict><key>foreground</key><string>#686868</string><key>fontStyle</key><string></string></dict>
     </dict>
     <dict>
-      <key>scope</key><string>variable, entity.name.namespace, entity.name.module, support.type.property-name, meta.object-literal.key, meta.template.expression</string>
+      <key>scope</key><string>variable, support.variable, entity.name.variable, entity.name.namespace, entity.name.scope-resolution, entity.name.module, support.type.property-name, meta.object-literal.key, meta.template.expression</string>
       <key>settings</key>
       <dict><key>foreground</key><string>#e3e1dd</string><key>fontStyle</key><string></string></dict>
     </dict>
@@ -67,6 +67,21 @@
       <key>scope</key><string>markup.heading, entity.name.section</string>
       <key>settings</key>
       <dict><key>foreground</key><string>#dc1f3a</string><key>fontStyle</key><string>bold</string></dict>
+    </dict>
+    <dict>
+      <key>scope</key><string>entity.name.label</string>
+      <key>settings</key>
+      <dict><key>foreground</key><string>#ff4258</string><key>fontStyle</key><string></string></dict>
+    </dict>
+    <dict>
+      <key>scope</key><string>markup.italic</string>
+      <key>settings</key>
+      <dict><key>foreground</key><string>#f2f2f2</string><key>fontStyle</key><string>italic</string></dict>
+    </dict>
+    <dict>
+      <key>scope</key><string>markup.bold</string>
+      <key>settings</key>
+      <dict><key>foreground</key><string>#f2f2f2</string><key>fontStyle</key><string>bold</string></dict>
     </dict>
     <dict>
       <key>scope</key><string>markup.quote</string>

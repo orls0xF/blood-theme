@@ -82,6 +82,18 @@ Get the files with `git clone https://github.com/orls0xF/blood-theme`, then find
 | ![Blood Soft](images/blood-soft.svg) | ![Blood Light](images/blood-light.svg) |
 | **Blood Soft**: the same look with more contrast | **Blood Light**: the same look on white |
 
+### Components and semantic colors
+
+Components like `<MyButton>` have their own color, so you can tell them from HTML tags such as `<button>`. This works for React, Solid, Vue, Svelte and Astro.
+
+The themes also have colors for semantic highlighting, where the language server tells the editor what each name is. It works for every language whose server supports it:
+
+| Editor | How to turn it on |
+|---|---|
+| Zed | `"semantic_tokens": "combined"` in settings.json |
+| VS Code | `"editor.semanticHighlighting.enabled": true` in settings.json. Vue components need it |
+| Neovim | Already on when a language server is running |
+
 ## How it works
 
 Every color is written once and has a role, such as `syntax.keyword` or `surface.selected`. A small engine

@@ -209,6 +209,21 @@
     "terminal.ansiWhite": "#e3e1dd",
     "terminal.ansiBrightWhite": "#ffffff"
   },
+  "semanticTokenColors": {
+    "component": "#a8a195",
+    "variable.readonly:typescript": "#e3e1dd",
+    "variable.readonly:typescriptreact": "#e3e1dd",
+    "variable.readonly:javascript": "#e3e1dd",
+    "variable.readonly:javascriptreact": "#e3e1dd",
+    "variable.readonly:vue": "#e3e1dd",
+    "variable.readonly:svelte": "#e3e1dd",
+    "property.readonly:typescript": "#e3e1dd",
+    "property.readonly:typescriptreact": "#e3e1dd",
+    "property.readonly:javascript": "#e3e1dd",
+    "property.readonly:javascriptreact": "#e3e1dd",
+    "property.readonly:vue": "#e3e1dd",
+    "property.readonly:svelte": "#e3e1dd"
+  },
   "tokenColors": [
     {
       "scope": [
@@ -251,7 +266,9 @@
         "variable.other.enummember",
         "variable.other.constant",
         "constant.other",
-        "entity.other.attribute-name"
+        "entity.other.attribute-name",
+        "entity.name.constant",
+        "support.constant"
       ],
       "settings": {
         "foreground": "#a8a195",
@@ -261,6 +278,7 @@
     {
       "scope": [
         "entity.name.function",
+        "entity.name.command",
         "support.function",
         "variable.function"
       ],
@@ -314,7 +332,9 @@
       "scope": [
         "punctuation",
         "meta.brace",
-        "keyword.operator"
+        "keyword.operator",
+        "entity.name.operator",
+        "support.other.parenthesis"
       ],
       "settings": {
         "foreground": "#686868",
@@ -324,7 +344,10 @@
     {
       "scope": [
         "variable",
+        "support.variable",
+        "entity.name.variable",
         "entity.name.namespace",
+        "entity.name.scope-resolution",
         "entity.name.module",
         "support.type.property-name",
         "meta.object-literal.key",
@@ -342,6 +365,33 @@
       ],
       "settings": {
         "foreground": "#dc1f3a",
+        "fontStyle": "bold"
+      }
+    },
+    {
+      "scope": [
+        "entity.name.label"
+      ],
+      "settings": {
+        "foreground": "#ff4258",
+        "fontStyle": ""
+      }
+    },
+    {
+      "scope": [
+        "markup.italic"
+      ],
+      "settings": {
+        "foreground": "#f2f2f2",
+        "fontStyle": "italic"
+      }
+    },
+    {
+      "scope": [
+        "markup.bold"
+      ],
+      "settings": {
+        "foreground": "#f2f2f2",
         "fontStyle": "bold"
       }
     },

@@ -3,15 +3,15 @@
 [[rule]]
 role = "syntax.comment"
 font = "italic"
-names = ["comment", "comment.doc"]
+names = ["comment", "comment.doc", "string.doc"]
 
 [[rule]]
 role = "syntax.keyword"
-names = ["keyword", "boolean", "variable.special", "variable.builtin", "constant.builtin", "preproc", "tag"]
+names = ["keyword", "keyword.modifier", "boolean", "variable.special", "variable.builtin", "constant.builtin", "preproc", "tag", "include", "conditional", "exception"]
 
 [[rule]]
 role = "syntax.type"
-names = ["type", "type.builtin", "constructor", "constant", "variant", "enum"]
+names = ["type", "type.builtin", "type.definition", "tag.component", "constructor", "constant", "variant", "enum", "concept"]
 
 [[rule]]
 role = "syntax.function"
@@ -19,23 +19,23 @@ names = ["function", "function.call", "function.builtin"]
 
 [[rule]]
 role = "syntax.attribute"
-names = ["attribute"]
+names = ["attribute", "tag.attribute", "tag.property"]
 
 [[rule]]
 role = "syntax.string"
-names = ["string", "string.escape", "string.regex", "string.special", "string.special.symbol"]
+names = ["string", "string.escape", "string.regex", "string.special", "string.special.symbol", "character", "escape"]
 
 [[rule]]
 role = "syntax.number"
-names = ["number"]
+names = ["number", "float"]
 
 [[rule]]
 role = "syntax.punctuation"
-names = ["operator", "punctuation", "punctuation.bracket", "punctuation.delimiter", "punctuation.special"]
+names = ["operator", "punctuation", "punctuation.bracket", "punctuation.delimiter", "punctuation.special", "tag.delimiter", "tag.punctuation"]
 
 [[rule]]
 role = "syntax.plain"
-names = ["variable", "variable.parameter", "property", "namespace", "module", "embedded"]
+names = ["variable", "variable.parameter", "parameter", "property", "namespace", "module", "embedded"]
 
 [[rule]]
 role = "syntax.keyword"
@@ -53,11 +53,11 @@ names = ["selector.pseudo"]
 
 [[rule]]
 role = "syntax.string"
-names = ["text.literal", "link_uri"]
+names = ["text.literal", "link_uri", "markup.raw", "markup.link.url"]
 
 [[rule]]
 role = "syntax.plain"
-names = ["primary", "link_text"]
+names = ["primary", "link_text", "markup.link"]
 
 [[rule]]
 role = "accent.bright"
@@ -84,7 +84,11 @@ names = ["diff.plus"]
 
 [[rule]]
 role = "status.error"
-names = ["diff.minus"]
+names = ["diff.minus", "error"]
+
+[[rule]]
+role = "status.warning"
+names = ["diff.delta", "warning"]
 
 # Every capture in Blood's queries (editors/tree-sitter/queries/highlights.scm, 91b6fea2).
 [blood]

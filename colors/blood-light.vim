@@ -81,36 +81,52 @@ highlight Error guifg=#c0182f guibg=NONE
 " Tree-sitter
 highlight @comment guifg=#686868 gui=italic
 highlight @comment.doc guifg=#686868 gui=italic
+highlight @string.doc guifg=#686868 gui=italic
 highlight @keyword guifg=#dc1f3a gui=NONE
+highlight @keyword.modifier guifg=#dc1f3a gui=NONE
 highlight @boolean guifg=#dc1f3a gui=NONE
 highlight @variable.special guifg=#dc1f3a gui=NONE
 highlight @variable.builtin guifg=#dc1f3a gui=NONE
 highlight @constant.builtin guifg=#dc1f3a gui=NONE
 highlight @preproc guifg=#dc1f3a gui=NONE
 highlight @tag guifg=#dc1f3a gui=NONE
+highlight @include guifg=#dc1f3a gui=NONE
+highlight @conditional guifg=#dc1f3a gui=NONE
+highlight @exception guifg=#dc1f3a gui=NONE
 highlight @type guifg=#585248 gui=NONE
 highlight @type.builtin guifg=#585248 gui=NONE
+highlight @type.definition guifg=#585248 gui=NONE
+highlight @tag.component guifg=#585248 gui=NONE
 highlight @constructor guifg=#585248 gui=NONE
 highlight @constant guifg=#585248 gui=NONE
 highlight @variant guifg=#585248 gui=NONE
 highlight @enum guifg=#585248 gui=NONE
+highlight @concept guifg=#585248 gui=NONE
 highlight @function guifg=#0a0a0a gui=NONE
 highlight @function.call guifg=#0a0a0a gui=NONE
 highlight @function.builtin guifg=#0a0a0a gui=NONE
 highlight @attribute guifg=#0a0a0a gui=NONE
+highlight @tag.attribute guifg=#0a0a0a gui=NONE
+highlight @tag.property guifg=#0a0a0a gui=NONE
 highlight @string guifg=#4e3b0a gui=NONE
 highlight @string.escape guifg=#4e3b0a gui=NONE
 highlight @string.regex guifg=#4e3b0a gui=NONE
 highlight @string.special guifg=#4e3b0a gui=NONE
 highlight @string.special.symbol guifg=#4e3b0a gui=NONE
+highlight @character guifg=#4e3b0a gui=NONE
+highlight @escape guifg=#4e3b0a gui=NONE
 highlight @number guifg=#4e3b0a gui=NONE
+highlight @float guifg=#4e3b0a gui=NONE
 highlight @operator guifg=#686868 gui=NONE
 highlight @punctuation guifg=#686868 gui=NONE
 highlight @punctuation.bracket guifg=#686868 gui=NONE
 highlight @punctuation.delimiter guifg=#686868 gui=NONE
 highlight @punctuation.special guifg=#686868 gui=NONE
+highlight @tag.delimiter guifg=#686868 gui=NONE
+highlight @tag.punctuation guifg=#686868 gui=NONE
 highlight @variable guifg=#0a0a0a gui=NONE
 highlight @variable.parameter guifg=#0a0a0a gui=NONE
+highlight @parameter guifg=#0a0a0a gui=NONE
 highlight @property guifg=#0a0a0a gui=NONE
 highlight @namespace guifg=#0a0a0a gui=NONE
 highlight @module guifg=#0a0a0a gui=NONE
@@ -121,8 +137,11 @@ highlight @selector guifg=#dc1f3a gui=NONE
 highlight @selector.pseudo guifg=#585248 gui=NONE
 highlight @text.literal guifg=#4e3b0a gui=NONE
 highlight @link_uri guifg=#4e3b0a gui=NONE
+highlight @markup.raw guifg=#4e3b0a gui=NONE
+highlight @markup.link.url guifg=#4e3b0a gui=NONE
 highlight @primary guifg=#0a0a0a gui=NONE
 highlight @link_text guifg=#0a0a0a gui=NONE
+highlight @markup.link guifg=#0a0a0a gui=NONE
 highlight @label guifg=#c0182f gui=NONE
 highlight @lifetime guifg=#c0182f gui=NONE
 highlight @emphasis guifg=#0a0a0a gui=italic
@@ -131,6 +150,15 @@ highlight @hint guifg=#686868 gui=italic
 highlight @predictive guifg=#686868 gui=italic
 highlight @diff.plus guifg=#244700 gui=NONE
 highlight @diff.minus guifg=#c0182f gui=NONE
+highlight @error guifg=#c0182f gui=NONE
+highlight @diff.delta guifg=#4e3b0a gui=NONE
+highlight @warning guifg=#4e3b0a gui=NONE
+
+" Components: JSX calls them @tag and calls HTML @tag.builtin. Vue's come from its language server.
+highlight @tag.builtin guifg=#dc1f3a
+highlight @tag.tsx guifg=#585248
+highlight @tag.javascript guifg=#585248
+highlight @lsp.type.component guifg=#585248
 
 " :terminal
 let g:terminal_color_0 = "#0a0a0a"

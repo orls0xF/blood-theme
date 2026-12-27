@@ -10,7 +10,17 @@
       "italic": true,
       "bold": false
     },
+    "string.doc": {
+      "color": "#7d7d7c",
+      "italic": true,
+      "bold": false
+    },
     "keyword": {
+      "color": "#ff4258",
+      "italic": false,
+      "bold": false
+    },
+    "keyword.modifier": {
       "color": "#ff4258",
       "italic": false,
       "bold": false
@@ -45,12 +55,37 @@
       "italic": false,
       "bold": false
     },
+    "include": {
+      "color": "#ff4258",
+      "italic": false,
+      "bold": false
+    },
+    "conditional": {
+      "color": "#ff4258",
+      "italic": false,
+      "bold": false
+    },
+    "exception": {
+      "color": "#ff4258",
+      "italic": false,
+      "bold": false
+    },
     "type": {
       "color": "#c2bbaf",
       "italic": false,
       "bold": false
     },
     "type.builtin": {
+      "color": "#c2bbaf",
+      "italic": false,
+      "bold": false
+    },
+    "type.definition": {
+      "color": "#c2bbaf",
+      "italic": false,
+      "bold": false
+    },
+    "tag.component": {
       "color": "#c2bbaf",
       "italic": false,
       "bold": false
@@ -75,6 +110,11 @@
       "italic": false,
       "bold": false
     },
+    "concept": {
+      "color": "#c2bbaf",
+      "italic": false,
+      "bold": false
+    },
     "function": {
       "color": "#ffffff",
       "italic": false,
@@ -91,6 +131,16 @@
       "bold": false
     },
     "attribute": {
+      "color": "#ffffff",
+      "italic": false,
+      "bold": false
+    },
+    "tag.attribute": {
+      "color": "#ffffff",
+      "italic": false,
+      "bold": false
+    },
+    "tag.property": {
       "color": "#ffffff",
       "italic": false,
       "bold": false
@@ -120,7 +170,22 @@
       "italic": false,
       "bold": false
     },
+    "character": {
+      "color": "#efd9a9",
+      "italic": false,
+      "bold": false
+    },
+    "escape": {
+      "color": "#efd9a9",
+      "italic": false,
+      "bold": false
+    },
     "number": {
+      "color": "#efd9a9",
+      "italic": false,
+      "bold": false
+    },
+    "float": {
       "color": "#efd9a9",
       "italic": false,
       "bold": false
@@ -150,12 +215,27 @@
       "italic": false,
       "bold": false
     },
+    "tag.delimiter": {
+      "color": "#7d7d7c",
+      "italic": false,
+      "bold": false
+    },
+    "tag.punctuation": {
+      "color": "#7d7d7c",
+      "italic": false,
+      "bold": false
+    },
     "variable": {
       "color": "#f2f2f2",
       "italic": false,
       "bold": false
     },
     "variable.parameter": {
+      "color": "#f2f2f2",
+      "italic": false,
+      "bold": false
+    },
+    "parameter": {
       "color": "#f2f2f2",
       "italic": false,
       "bold": false
@@ -210,12 +290,27 @@
       "italic": false,
       "bold": false
     },
+    "markup.raw": {
+      "color": "#efd9a9",
+      "italic": false,
+      "bold": false
+    },
+    "markup.link.url": {
+      "color": "#efd9a9",
+      "italic": false,
+      "bold": false
+    },
     "primary": {
       "color": "#f2f2f2",
       "italic": false,
       "bold": false
     },
     "link_text": {
+      "color": "#f2f2f2",
+      "italic": false,
+      "bold": false
+    },
+    "markup.link": {
       "color": "#f2f2f2",
       "italic": false,
       "bold": false
@@ -257,6 +352,21 @@
     },
     "diff.minus": {
       "color": "#ff4258",
+      "italic": false,
+      "bold": false
+    },
+    "error": {
+      "color": "#ff4258",
+      "italic": false,
+      "bold": false
+    },
+    "diff.delta": {
+      "color": "#efd9a9",
+      "italic": false,
+      "bold": false
+    },
+    "warning": {
+      "color": "#efd9a9",
       "italic": false,
       "bold": false
     }

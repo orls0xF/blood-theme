@@ -11,11 +11,11 @@ names = ["keyword", "storage", "storage.type", "storage.modifier", "constant.lan
 
 [[rule]]
 role = "syntax.type"
-names = ["entity.name.type", "entity.name.class", "entity.other.inherited-class", "support.type", "support.class", "storage.type.primitive", "storage.type.numeric", "variable.other.enummember", "variable.other.constant", "constant.other", "entity.other.attribute-name"]
+names = ["entity.name.type", "entity.name.class", "entity.other.inherited-class", "support.type", "support.class", "storage.type.primitive", "storage.type.numeric", "variable.other.enummember", "variable.other.constant", "constant.other", "entity.other.attribute-name", "entity.name.constant", "support.constant"]
 
 [[rule]]
 role = "syntax.function"
-names = ["entity.name.function", "support.function", "variable.function"]
+names = ["entity.name.function", "entity.name.command", "support.function", "variable.function"]
 
 [[rule]]
 role = "syntax.attribute"
@@ -31,16 +31,30 @@ names = ["constant.numeric", "keyword.other.unit"]
 
 [[rule]]
 role = "syntax.punctuation"
-names = ["punctuation", "meta.brace", "keyword.operator"]
+names = ["punctuation", "meta.brace", "keyword.operator", "entity.name.operator", "support.other.parenthesis"]
 
 [[rule]]
 role = "syntax.plain"
-names = ["variable", "entity.name.namespace", "entity.name.module", "support.type.property-name", "meta.object-literal.key", "meta.template.expression"]
+names = ["variable", "support.variable", "entity.name.variable", "entity.name.namespace", "entity.name.scope-resolution", "entity.name.module", "support.type.property-name", "meta.object-literal.key", "meta.template.expression"]
 
 [[rule]]
 role = "syntax.keyword"
 font = "bold"
 names = ["markup.heading", "entity.name.section"]
+
+[[rule]]
+role = "accent.bright"
+names = ["entity.name.label"]
+
+[[rule]]
+role = "text.primary"
+font = "italic"
+names = ["markup.italic"]
+
+[[rule]]
+role = "text.primary"
+font = "bold"
+names = ["markup.bold"]
 
 [[rule]]
 role = "text.secondary"
