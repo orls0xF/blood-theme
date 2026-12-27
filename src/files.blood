@@ -32,7 +32,8 @@ pub fn list_files(dir: str) -> Vec<str> needs { std.sys.Fs } fails { std.sys.IoE
     let out: Vec<str> = []
     if !std.sys.Fs.exists(dir)? { return out }
     for entry in std.sys.Fs.list(dir)? {
-        if entry.name == ".DS_Store" { continue }
+        // A .png, such as the icon the VS Code store asks for, is not text: it is kept by hand.
+        if entry.name == ".DS_Store" || entry.name.ends_with(".png") { continue }
         let path = "$dir/${entry.name}"
         if entry.kind is .Dir { out.append_move(list_files(path)?) } else { out.push(path) }
     }

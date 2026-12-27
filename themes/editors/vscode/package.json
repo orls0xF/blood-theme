@@ -5,6 +5,7 @@
   "version": "0.1.0",
   "description": "Unofficial color theme based on blood-lang.org. Not affiliated with the Blood project.",
   "license": "MIT",
+  "icon": "icon.png",
   "repository": {
     "type": "git",
     "url": "https://github.com/orls0xF/blood-theme",

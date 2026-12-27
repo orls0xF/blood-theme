@@ -5,6 +5,7 @@
   "version": "{{family.version}}",
   "description": "{{family.about}}",
   "license": "{{family.license}}",
+  "icon": "icon.png",
   "repository": { "type": "git", "url": "{{family.repo}}", "directory": "themes/editors/vscode" },
   "engines": { "vscode": "^1.70.0" },
   "categories": ["Themes"],
