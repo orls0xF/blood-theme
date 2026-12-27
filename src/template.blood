@@ -1,0 +1,231 @@
+/// The template language: a theme file with role names where its colors go.
+///
+///     {{surface.ground}}                a value; `| filter` changes how it's written
+///     {{#each themes ,}} .. {{/each}}   once per item, with an optional separator
+///     {{#with light}} .. {{/with}}      names resolve in that theme; nothing if there is none
+///     {{> _colors.json}}                a part: a file of the same target whose name starts with _
+///
+/// There are no conditions and no expressions, and an unknown name is an error.
+namespace theme
+
+pub enum Node {
+    Text { text: str },
+    Hole { line: u64, path: str, filters: Vec<str> },
+    Each { line: u64, path: str, separator: str, body: Vec<Node> },
+    With { line: u64, path: str, body: Vec<Node> },
+    Part { line: u64, name: str },
+}
+
+/// What rendering one target needs besides the names in scope.
+pub struct Setup {
+    pub parts: Map<str, Vec<Node>>,
+    /// The app reads `#rrggbbaa`. Otherwise a translucent color must say what it lies on.
+    pub alpha: bool,
+}
+
+pub fn parse_template(file: str, text: str) -> Vec<Node> fails { Fault } {
+    let at: u64 = 0
+    let nodes = parse_until(file, text, mut at, "")?
+    nodes
+}
+
+priv fn line_of(text: str, at: u64) -> u64 { 1 + text[0..at].clone().count("\n") }
+
+/// Nodes up to `{{/close}}`, or to the end of the text when `close` is empty.
+priv fn parse_until(file: str, text: str, mut at: u64, close: str) -> Vec<Node> fails { Fault } {
+    let nodes: Vec<Node> = []
+    let opened = line_of(text, at)
+    loop {
+        let open = text.find_from("{{", at) ?? text.len()
+        if open > at {
+            let plain = text[at..open].clone()
+            if hex_literal(plain) is .Some(hex) {
+                fail Fault { file: file.clone(), line: line_of(text, at), why: "write a role instead of $hex" }
+            }
+            nodes.push(.Text { text: plain })
+        }
+        if open == text.len() {
+            if !close.is_empty() { fail Fault { file: file.clone(), line: opened, why: "missing {{/$close}}" } }
+            at = open
+            break
+        }
+        let line = line_of(text, open)
+        let end = text.find_from("}}", open) ?? { fail Fault { file: file.clone(), line, why: "missing }}" } }
+        let tag = text[open + 2..end].clone().trim()
+        at = end + 2
+        if tag.starts_with("/") {
+            if tag[1..tag.len()] != close { fail Fault { file: file.clone(), line, why: "unexpected {{$tag}}" } }
+            break
+        }
+        nodes.push(parse_tag(file, text, line, tag, mut at)?)
+    }
+    nodes
+}
+
+priv fn parse_tag(file: str, text: str, line: u64, tag: str, mut at: u64) -> Node fails { Fault } {
+    if tag.starts_with("#each ") {
+        let words = tag.split(" ")
+        let separator = if words.len() > 2 { words[2].clone() } else { "" }
+        return .Each { line, path: words[1].clone(), separator, body: parse_until(file, text, mut at, "each")? }
+    }
+    if tag.starts_with("#with ") {
+        return .With { line, path: tag[6..tag.len()].clone(), body: parse_until(file, text, mut at, "with")? }
+    }
+    if tag.starts_with("> ") {
+        // Parts can't nest, so none can include itself.
+        if is_private(file) { fail Fault { file: file.clone(), line, why: "a part can't include a part" } }
+        return .Part { line, name: tag[2..tag.len()].clone() }
+    }
+    let parts = tag.split("|")
+    let filters = [parts[i].trim() for i in 1..parts.len()]
+    .Hole { line, path: parts[0].trim(), filters }
+}
+
+/// The first `#rgb`, `#rrggbb` or `#rrggbbaa` in `text`.
+priv fn hex_literal(text: str) -> Option<str> {
+    let bytes: [u8] = text
+    for i in 0..text.len() {
+        if bytes[i] != '#' { continue }
+        let end = i + 1
+        while end < text.len() && is_word(bytes[end]) { end = end + 1 }
+        if Color.parse(text[i..end]) is .Some(_) { return .Some(text[i..end].clone()) }
+    }
+    .None
+}
+
+priv fn is_word(c: u8) -> bool { (c >= '0' && c <= '9') || (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '-' || c == '_' }
+
+/// Appends `nodes` to `out`. `scope` lists what names can mean, innermost last.
+pub fn render_nodes(file: str, nodes: Vec<Node>, scope: Vec<std.json.Value>, setup: Setup, mut out: str) fails { Fault } {
+    for node in nodes {
+        match node {
+            .Text { text } => out.push(text),
+            .Hole { line, path, filters } => {
+                try { out.push(fill(scope, path, filters, setup)?) } catch {
+                    BadHole { why } => fail Fault { file: file.clone(), line, why: "`$path`: $why" },
+                }
+            },
+            .Each { line, path, separator, body } => {
+                let found = find(scope, path) ?? .Null
+                let .List { items } = found else { fail Fault { file: file.clone(), line, why: "`$path` is not a list" } }
+                for i in 0..items.len() {
+                    if i > 0 { out.push(separator) }
+                    render_nodes(file, body, inside(scope, items[i]), setup, mut out)?
+                }
+            },
+            .With { line, path, body } => {
+                let value = find(scope, path) ?? { fail Fault { file: file.clone(), line, why: "unknown name `$path`" } }
+                if value is .Null { continue }
+                render_nodes(file, body, inside(scope, value), setup, mut out)?
+            },
+            .Part { line, name } => {
+                let .Some(body) = setup.parts.get_view(name) else { fail Fault { file: file.clone(), line, why: "no part `$name`" } }
+                render_nodes(std.path.join(std.path.parent(file) ?? "", name), body, scope, setup, mut out)?
+            },
+        }
+    }
+}
+
+/// `scope` with `value` innermost. A plain value is called `it`.
+priv fn inside(scope: Vec<std.json.Value>, value: std.json.Value) -> Vec<std.json.Value> {
+    let more = scope.clone()
+    if value is .Object { .. } { more.push(value.clone()) } else {
+        let frame = std.json.object()
+        frame.push("it", value)
+        more.push(frame.finish())
+    }
+    more
+}
+
+priv fn find(scope: Vec<std.json.Value>, path: str) -> std.json.Value fails { NotFound } {
+    let head = path.split(".")[0].clone()
+    for i in 0..scope.len() {
+        let frame = scope[scope.len() - 1 - i].clone()
+        if frame.get_view(head) is .Some(_) { return lookup(frame, path)? }
+    }
+    fail NotFound {}
+}
+
+priv struct BadHole { why: str }
+
+/// The text a hole puts in the file.
+priv fn fill(scope: Vec<std.json.Value>, path: str, filters: Vec<str>, setup: Setup) -> str fails { BadHole } {
+    if path.starts_with("dark.") || path.starts_with("light.") { fail BadHole { why: "use {{#with ${path.split(".")[0]}}}" } }
+    if filters.len() > 0 && filters[filters.len() - 1] == "pair" {
+        let rest = [filters[i].clone() for i in 0..filters.len() - 1]
+        let dark = fill(inside(scope, find(scope, "dark") ?? .Null), path, rest, setup)?
+        let other = find(scope, "light") ?? .Null
+        if other is .Null { return "\"$dark\"" }
+        let light = fill(inside(scope, other), path, rest, setup)?
+        return "{ \"dark\": \"$dark\", \"light\": \"$light\" }"
+    }
+    let value = find(scope, path) ?? { fail BadHole { why: "unknown name" } }
+    if value is .List { .. } | .Object { .. } {
+        if filters.len() == 1 && filters[0] == "json" { return value.encode() }
+        if filters.len() == 1 && filters[0].starts_with("join ") {
+            let .List { items } = value else { fail BadHole { why: "join needs a list" } }
+            return std.text.join([items[i].as_str() ?? "" for i in 0..items.len()], "${filters[0][5..filters[0].len()]} ")
+        }
+        fail BadHole { why: "not a single value; a list takes `json`, `join` or {{#each}}" }
+    }
+    let text = value.as_str() ?? value.encode()
+    let .Some(c) = Color.parse(text) else {
+        if filters.is_empty() { return text }
+        if filters.len() == 1 && filters[0].starts_with("map ") { return translate(text, filters[0])? }
+        fail BadHole { why: "`${filters[0]}` needs a color" }
+    }
+    for i in 0..filters.len() {
+        let filter = filters[i].clone()
+        if filter.starts_with("channel ") {
+            if i + 1 < filters.len() { fail BadHole { why: "channel gives a number, so it comes last" } }
+            if !c.is_opaque() { fail BadHole { why: "translucent: add `| over ROLE` before channel" } }
+            return "${c.channel(channel_index(filter[8..filter.len()].clone())?).to_f64() / 255.0}"
+        }
+        if filter.starts_with("alpha ") {
+            let percent = std.num.parse_u64(filter[6..filter.len()].clone()) ?? 101
+            if percent > 100 { fail BadHole { why: "alpha goes from 0 to 100" } }
+            c = c.with_alpha(((c.channel(3) * percent.to_u32()) + 50) / 100)
+        } else if filter.starts_with("over ") {
+            let role = filter[5..filter.len()].clone()
+            let named = find(scope, role) ?? .Null
+            let .Some(under) = Color.parse(named.as_str() ?? "") else { fail BadHole { why: "`$role` is not a color" } }
+            if !under.is_opaque() { fail BadHole { why: "`$role` is translucent too" } }
+            c = c.over(under)
+        } else { fail BadHole { why: "unknown filter `$filter`" } }
+    }
+    if !c.is_opaque() && !setup.alpha {
+        fail BadHole { why: "translucent, and this app reads #rrggbb only: add `| over ROLE` with the role it lies on" }
+    }
+    c.hex()
+}
+
+priv fn channel_index(name: str) -> u32 fails { BadHole } {
+    if name == "red" { return 0 }
+    if name == "green" { return 1 }
+    if name == "blue" { return 2 }
+    fail BadHole { why: "channel is red, green or blue" }
+}
+
+/// `map dark=vs-dark light=vs`: an app's own word for each of ours. `else` catches the rest.
+priv fn translate(text: str, filter: str) -> str fails { BadHole } {
+    let fallback: Option<str> = .None
+    for pair in filter[4..filter.len()].clone().split(" ") {
+        let eq = pair.find("=") ?? { fail BadHole { why: "`$pair` is not word=word" } }
+        let to = pair[eq + 1..pair.len()].clone()
+        if pair[0..eq] == text { return to }
+        if pair[0..eq] == "else" { fallback = .Some(to) }
+    }
+    fallback ?? { fail BadHole { why: "map has no word for \"$text\"" } }
+}
+
+/// Every role named by a hole in `nodes`.
+pub fn named_roles(nodes: Vec<Node>, mut out: Set<str>) {
+    for node in nodes {
+        match node {
+            .Hole { path, .. } => { let _ = out.insert(path.clone()) },
+            .Each { body, .. } => named_roles(body, mut out),
+            .With { path, body, .. } => { let _ = out.insert(path.clone()); named_roles(body, mut out) },
+            .Text { .. } | .Part { .. } => {},
+        }
+    }
+}

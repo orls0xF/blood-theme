@@ -1,0 +1,5 @@
+docs = "https://alacritty.org/config-alacritty.html"
+
+[[app]]
+name = "Alacritty"
+install = "Copy the {{family.id}}-* files to ~/.config/alacritty, then set `general.import = [\"~/.config/alacritty/{{family.id}}-dark.toml\"]` in alacritty.toml"

@@ -1,0 +1,5 @@
+docs = "https://learn.microsoft.com/en-us/windows/terminal/json-fragment-extensions"
+
+[[app]]
+name = "Windows Terminal"
+install = "Copy {{family.id}}.json to `%LOCALAPPDATA%\\Microsoft\\Windows Terminal\\Fragments\\{{family.id}}-theme`, restart, then Settings > the profile > Appearance > Color scheme"

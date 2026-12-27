@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Ansi 0 Color</key>
+	{{#with ansi.black}}{{> _color.xml}}{{/with}}
+	<key>Ansi 1 Color</key>
+	{{#with ansi.red}}{{> _color.xml}}{{/with}}
+	<key>Ansi 2 Color</key>
+	{{#with ansi.green}}{{> _color.xml}}{{/with}}
+	<key>Ansi 3 Color</key>
+	{{#with ansi.yellow}}{{> _color.xml}}{{/with}}
+	<key>Ansi 4 Color</key>
+	{{#with ansi.blue}}{{> _color.xml}}{{/with}}
+	<key>Ansi 5 Color</key>
+	{{#with ansi.magenta}}{{> _color.xml}}{{/with}}
+	<key>Ansi 6 Color</key>
+	{{#with ansi.cyan}}{{> _color.xml}}{{/with}}
+	<key>Ansi 7 Color</key>
+	{{#with ansi.white}}{{> _color.xml}}{{/with}}
+	<key>Ansi 8 Color</key>
+	{{#with ansi.bright_black}}{{> _color.xml}}{{/with}}
+	<key>Ansi 9 Color</key>
+	{{#with ansi.bright_red}}{{> _color.xml}}{{/with}}
+	<key>Ansi 10 Color</key>
+	{{#with ansi.bright_green}}{{> _color.xml}}{{/with}}
+	<key>Ansi 11 Color</key>
+	{{#with ansi.bright_yellow}}{{> _color.xml}}{{/with}}
+	<key>Ansi 12 Color</key>
+	{{#with ansi.bright_blue}}{{> _color.xml}}{{/with}}
+	<key>Ansi 13 Color</key>
+	{{#with ansi.bright_magenta}}{{> _color.xml}}{{/with}}
+	<key>Ansi 14 Color</key>
+	{{#with ansi.bright_cyan}}{{> _color.xml}}{{/with}}
+	<key>Ansi 15 Color</key>
+	{{#with ansi.bright_white}}{{> _color.xml}}{{/with}}
+	<key>Background Color</key>
+	{{#with surface.ground}}{{> _color.xml}}{{/with}}
+	<key>Foreground Color</key>
+	{{#with text.primary}}{{> _color.xml}}{{/with}}
+	<key>Bold Color</key>
+	{{#with text.primary}}{{> _color.xml}}{{/with}}
+	<key>Link Color</key>
+	{{#with accent.bright}}{{> _color.xml}}{{/with}}
+	<key>Cursor Color</key>
+	{{#with accent.bright}}{{> _color.xml}}{{/with}}
+	<key>Cursor Text Color</key>
+	{{#with surface.ground}}{{> _color.xml}}{{/with}}
+	<key>Selection Color</key>
+	{{#with selection.solid}}{{> _color.xml}}{{/with}}
+	<key>Selected Text Color</key>
+	{{#with selection.on_solid}}{{> _color.xml}}{{/with}}
+</dict>
+</plist>

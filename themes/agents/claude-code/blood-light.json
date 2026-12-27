@@ -1,0 +1,29 @@
+{
+  "name": "Blood Light",
+  "base": "light",
+  "overrides": {
+    "claude": "#dc1f3a",
+    "text": "#0a0a0a",
+    "inverseText": "#ffffff",
+    "inactive": "#666462",
+    "subtle": "#8f8c89",
+    "suggestion": "#2d60b4",
+    "permission": "#2d60b4",
+    "remember": "#7a5a00",
+    "success": "#326428",
+    "error": "#bd1530",
+    "warning": "#8c5e1a",
+    "merged": "#903b8f",
+    "promptBorder": "#d5d2ce",
+    "planMode": "#2d60b4",
+    "autoAccept": "#903b8f",
+    "bashBorder": "#dc1f3a",
+    "diffAdded": "#e7ece5",
+    "diffRemoved": "#f6e4e5",
+    "userMessageBackground": "#f1efec",
+    "userMessageBackgroundHover": "#eae8e5",
+    "bashMessageBackgroundColor": "#f1efec",
+    "memoryBackgroundColor": "#f1efec",
+    "selectionBg": "#f3c3cb"
+  }
+}

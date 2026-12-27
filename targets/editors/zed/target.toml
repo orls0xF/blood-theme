@@ -1,0 +1,12 @@
+docs = "https://zed.dev/docs/extensions/themes"
+alpha = true
+verify = [["pipx", "run", "check-jsonschema==0.40.0", "--schemafile", "https://zed.dev/schema/themes/v0.2.0.json", "{{out}}/themes/{{family.id}}.json"]]
+
+[[app]]
+name = "Zed"
+install = "Copy themes/{{family.id}}.json to ~/.config/zed/themes, then `theme selector: toggle`"
+
+[[keys]]
+file = "themes/{{family.id}}.json"
+at = ["themes.style"]
+list = "_style.txt"

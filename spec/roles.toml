@@ -1,0 +1,111 @@
+# The contract. Every palette fills every role; every target may name only these roles.
+
+# A target that names one role of these groups must name them all.
+whole = ["ansi"]
+
+[roles.surface]
+ground = "Editor and terminal background"
+chrome = "Window frame: sidebar, title bar, status bar"
+raised = "Menus, popups, active line"
+inset = "Inputs, hover, code chips"
+selected = "Selected list row, matched bracket"
+
+[roles.text]
+primary = "Interface text"
+code = "Plain code"
+secondary = "Descriptions, icons"
+tertiary = "Placeholders, inactive tabs, line numbers"
+disabled = "Disabled and ignored items"
+
+[roles.border]
+subtle = "Dividers inside a surface"
+default = "Edges between surfaces"
+control = "Inputs and buttons"
+hover = "Hovered controls"
+focus = "Keyboard focus"
+
+[roles.accent]
+base = "Filled buttons, badges, active markers"
+on = "Text on accent.base"
+hover = "Filled button, hovered"
+active = "Filled button, pressed"
+bright = "Small accent text: links, cursor"
+
+[roles.status]
+success = "Success, added files"
+warning = "Warnings, modified files"
+error = "Errors, deleted files"
+info = "Information, renamed files"
+conflict = "Merge conflicts"
+
+[roles.diff]
+added = "Tint behind added lines"
+removed = "Tint behind removed lines"
+
+[roles.search]
+active = "Current match"
+on_active = "Text on search.active"
+match = "Tint behind the other matches"
+
+[roles.selection]
+background = "Selected text where syntax colors stay visible"
+solid = "Selected text where the text color can be set too"
+on_solid = "Text on selection.solid"
+
+[roles.syntax]
+keyword = "Keywords, self, true, false"
+type = "Types, enum variants, constants"
+function = "Function names"
+attribute = "Attributes and decorators"
+string = "Strings"
+number = "Numbers"
+punctuation = "Brackets, separators, operators"
+comment = "Comments"
+plain = "Variables, fields, namespaces"
+
+[roles.ansi]
+black = "ANSI 0"
+red = "ANSI 1"
+green = "ANSI 2"
+yellow = "ANSI 3"
+blue = "ANSI 4"
+magenta = "ANSI 5"
+cyan = "ANSI 6"
+white = "ANSI 7"
+bright_black = "ANSI 8"
+bright_red = "ANSI 9"
+bright_green = "ANSI 10"
+bright_yellow = "ANSI 11"
+bright_blue = "ANSI 12"
+bright_magenta = "ANSI 13"
+bright_cyan = "ANSI 14"
+bright_white = "ANSI 15"
+
+# Limits follow Blood's own policy (pkg/ui/tokens/theme_tests.blood: text 7.0, accent 3.5, faint 3.0, status 4.3).
+# WCAG AA (4.5) everywhere would force us away from the site: its keyword red is 4.05 on its ground.
+[[contrast]]
+on = "surface.ground"
+min = 7.0
+text = ["text.primary", "text.code", "syntax.plain", "syntax.function"]
+
+[[contrast]]
+on = "surface.ground"
+min = 4.3
+text = ["text.secondary", "text.tertiary", "syntax.type", "syntax.string", "syntax.number", "status.success", "status.warning", "status.error", "status.info", "accent.bright"]
+
+[[contrast]]
+on = "surface.ground"
+min = 3.5
+text = ["syntax.keyword", "syntax.comment", "syntax.punctuation"]
+
+[[contrast]]
+on = "accent.base"
+min = 3.5
+text = ["accent.on"]
+
+# States that must not look the same.
+[[distinct]]
+roles = ["status.success", "status.warning", "status.error", "status.info", "status.conflict"]
+
+[[distinct]]
+roles = ["surface.ground", "surface.raised", "surface.inset", "surface.selected", "selection.background"]

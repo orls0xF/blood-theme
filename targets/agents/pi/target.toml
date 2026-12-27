@@ -1,0 +1,12 @@
+docs = "https://pi.dev/docs/latest/themes"
+verify = [["pipx", "run", "check-jsonschema==0.40.0", "--schemafile", "https://pi.dev/schemas/theme.schema.json", "{{out}}/{{id}}.json"]]
+
+[[app]]
+name = "Pi"
+install = "Copy the .json files to ~/.pi/agent/themes, then `/settings` > Theme"
+
+[[keys]]
+file = "{{id}}.json"
+at = ["colors"]
+list = "_colors.txt"
+complete = true

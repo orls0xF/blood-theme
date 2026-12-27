@@ -1,0 +1,15 @@
+docs = "https://opencode.ai/v1/docs/themes"
+
+[[app]]
+name = "opencode"
+install = "Copy {{family.id}}.json to ~/.config/opencode/themes, then `/themes`"
+
+[[app]]
+name = "Kilo CLI"
+install = "Copy {{family.id}}.json to ~/.config/kilo/themes, then `/themes`"
+
+[[keys]]
+file = "{{family.id}}.json"
+at = ["theme"]
+list = "_roles.txt"
+complete = true

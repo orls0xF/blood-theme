@@ -1,0 +1,264 @@
+{
+  "theme": {
+    "comment": {
+      "color": "#686868",
+      "italic": true,
+      "bold": false
+    },
+    "comment.doc": {
+      "color": "#686868",
+      "italic": true,
+      "bold": false
+    },
+    "keyword": {
+      "color": "#dc1f3a",
+      "italic": false,
+      "bold": false
+    },
+    "boolean": {
+      "color": "#dc1f3a",
+      "italic": false,
+      "bold": false
+    },
+    "variable.special": {
+      "color": "#dc1f3a",
+      "italic": false,
+      "bold": false
+    },
+    "variable.builtin": {
+      "color": "#dc1f3a",
+      "italic": false,
+      "bold": false
+    },
+    "constant.builtin": {
+      "color": "#dc1f3a",
+      "italic": false,
+      "bold": false
+    },
+    "preproc": {
+      "color": "#dc1f3a",
+      "italic": false,
+      "bold": false
+    },
+    "tag": {
+      "color": "#dc1f3a",
+      "italic": false,
+      "bold": false
+    },
+    "type": {
+      "color": "#a8a195",
+      "italic": false,
+      "bold": false
+    },
+    "type.builtin": {
+      "color": "#a8a195",
+      "italic": false,
+      "bold": false
+    },
+    "constructor": {
+      "color": "#a8a195",
+      "italic": false,
+      "bold": false
+    },
+    "constant": {
+      "color": "#a8a195",
+      "italic": false,
+      "bold": false
+    },
+    "variant": {
+      "color": "#a8a195",
+      "italic": false,
+      "bold": false
+    },
+    "enum": {
+      "color": "#a8a195",
+      "italic": false,
+      "bold": false
+    },
+    "function": {
+      "color": "#ffffff",
+      "italic": false,
+      "bold": false
+    },
+    "function.call": {
+      "color": "#ffffff",
+      "italic": false,
+      "bold": false
+    },
+    "function.builtin": {
+      "color": "#ffffff",
+      "italic": false,
+      "bold": false
+    },
+    "attribute": {
+      "color": "#ffffff",
+      "italic": false,
+      "bold": false
+    },
+    "string": {
+      "color": "#d1bc8c",
+      "italic": false,
+      "bold": false
+    },
+    "string.escape": {
+      "color": "#d1bc8c",
+      "italic": false,
+      "bold": false
+    },
+    "string.regex": {
+      "color": "#d1bc8c",
+      "italic": false,
+      "bold": false
+    },
+    "string.special": {
+      "color": "#d1bc8c",
+      "italic": false,
+      "bold": false
+    },
+    "string.special.symbol": {
+      "color": "#d1bc8c",
+      "italic": false,
+      "bold": false
+    },
+    "number": {
+      "color": "#d1bc8c",
+      "italic": false,
+      "bold": false
+    },
+    "operator": {
+      "color": "#686868",
+      "italic": false,
+      "bold": false
+    },
+    "punctuation": {
+      "color": "#686868",
+      "italic": false,
+      "bold": false
+    },
+    "punctuation.bracket": {
+      "color": "#686868",
+      "italic": false,
+      "bold": false
+    },
+    "punctuation.delimiter": {
+      "color": "#686868",
+      "italic": false,
+      "bold": false
+    },
+    "punctuation.special": {
+      "color": "#686868",
+      "italic": false,
+      "bold": false
+    },
+    "variable": {
+      "color": "#e3e1dd",
+      "italic": false,
+      "bold": false
+    },
+    "variable.parameter": {
+      "color": "#e3e1dd",
+      "italic": false,
+      "bold": false
+    },
+    "property": {
+      "color": "#e3e1dd",
+      "italic": false,
+      "bold": false
+    },
+    "namespace": {
+      "color": "#e3e1dd",
+      "italic": false,
+      "bold": false
+    },
+    "module": {
+      "color": "#e3e1dd",
+      "italic": false,
+      "bold": false
+    },
+    "embedded": {
+      "color": "#e3e1dd",
+      "italic": false,
+      "bold": false
+    },
+    "title": {
+      "color": "#dc1f3a",
+      "italic": false,
+      "bold": true
+    },
+    "markup.heading": {
+      "color": "#dc1f3a",
+      "italic": false,
+      "bold": true
+    },
+    "selector": {
+      "color": "#dc1f3a",
+      "italic": false,
+      "bold": false
+    },
+    "selector.pseudo": {
+      "color": "#a8a195",
+      "italic": false,
+      "bold": false
+    },
+    "text.literal": {
+      "color": "#d1bc8c",
+      "italic": false,
+      "bold": false
+    },
+    "link_uri": {
+      "color": "#d1bc8c",
+      "italic": false,
+      "bold": false
+    },
+    "primary": {
+      "color": "#e3e1dd",
+      "italic": false,
+      "bold": false
+    },
+    "link_text": {
+      "color": "#e3e1dd",
+      "italic": false,
+      "bold": false
+    },
+    "label": {
+      "color": "#ff4258",
+      "italic": false,
+      "bold": false
+    },
+    "lifetime": {
+      "color": "#ff4258",
+      "italic": false,
+      "bold": false
+    },
+    "emphasis": {
+      "color": "#f2f2f2",
+      "italic": true,
+      "bold": false
+    },
+    "emphasis.strong": {
+      "color": "#f2f2f2",
+      "italic": false,
+      "bold": true
+    },
+    "hint": {
+      "color": "#686868",
+      "italic": true,
+      "bold": false
+    },
+    "predictive": {
+      "color": "#686868",
+      "italic": true,
+      "bold": false
+    },
+    "diff.plus": {
+      "color": "#9ccb7e",
+      "italic": false,
+      "bold": false
+    },
+    "diff.minus": {
+      "color": "#ff4258",
+      "italic": false,
+      "bold": false
+    }
+  }
+}

@@ -1,0 +1,6 @@
+docs = "https://iterm2.com/documentation-preferences-profiles-colors.html"
+verify = [["plutil", "-lint", "{{out}}/{{id}}.itermcolors"]]
+
+[[app]]
+name = "iTerm2"
+install = "Settings > Profiles > Colors > Color Presets > Import, choose a {{family.id}}-* file, then pick it in the same menu"

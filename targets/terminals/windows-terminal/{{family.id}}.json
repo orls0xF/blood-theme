@@ -1,0 +1,27 @@
+{
+  "schemes": [{{#each themes ,}}
+    {
+      "name": "{{name}}",
+      "background": "{{surface.ground}}",
+      "foreground": "{{text.primary}}",
+      "cursorColor": "{{accent.bright}}",
+      "selectionBackground": "{{selection.solid}}",
+      "black": "{{ansi.black}}",
+      "brightBlack": "{{ansi.bright_black}}",
+      "red": "{{ansi.red}}",
+      "brightRed": "{{ansi.bright_red}}",
+      "green": "{{ansi.green}}",
+      "brightGreen": "{{ansi.bright_green}}",
+      "yellow": "{{ansi.yellow}}",
+      "brightYellow": "{{ansi.bright_yellow}}",
+      "blue": "{{ansi.blue}}",
+      "brightBlue": "{{ansi.bright_blue}}",
+      "purple": "{{ansi.magenta}}",
+      "brightPurple": "{{ansi.bright_magenta}}",
+      "cyan": "{{ansi.cyan}}",
+      "brightCyan": "{{ansi.bright_cyan}}",
+      "white": "{{ansi.white}}",
+      "brightWhite": "{{ansi.bright_white}}"
+    }{{/each}}
+  ]
+}

@@ -1,0 +1,25 @@
+name: {{name}}
+accent: '{{accent.bright}}'
+cursor: '{{accent.bright}}'
+background: '{{surface.ground}}'
+foreground: '{{text.primary}}'
+details: {{appearance | map dark=darker light=lighter}}
+terminal_colors:
+  normal:
+    black: '{{ansi.black}}'
+    red: '{{ansi.red}}'
+    green: '{{ansi.green}}'
+    yellow: '{{ansi.yellow}}'
+    blue: '{{ansi.blue}}'
+    magenta: '{{ansi.magenta}}'
+    cyan: '{{ansi.cyan}}'
+    white: '{{ansi.white}}'
+  bright:
+    black: '{{ansi.bright_black}}'
+    red: '{{ansi.bright_red}}'
+    green: '{{ansi.bright_green}}'
+    yellow: '{{ansi.bright_yellow}}'
+    blue: '{{ansi.bright_blue}}'
+    magenta: '{{ansi.bright_magenta}}'
+    cyan: '{{ansi.bright_cyan}}'
+    white: '{{ansi.bright_white}}'

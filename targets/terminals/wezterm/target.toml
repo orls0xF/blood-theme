@@ -1,0 +1,5 @@
+docs = "https://wezterm.org/config/appearance.html"
+
+[[app]]
+name = "WezTerm"
+install = "Copy the {{family.id}}-* files to ~/.config/wezterm/colors, then set `config.color_scheme = '{{family.id}}-dark'`"

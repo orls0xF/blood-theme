@@ -1,0 +1,33 @@
+[metadata]
+name = "blood-light"
+author = "blood-theme contributors"
+origin_url = "https://github.com/orls0xF/blood-theme"
+
+[colors]
+foreground = "#0a0a0a"
+background = "#fcfbfa"
+cursor_bg = "#bd1530"
+cursor_border = "#bd1530"
+cursor_fg = "#fcfbfa"
+selection_bg = "#dc1f3a"
+selection_fg = "#ffffff"
+ansi = [
+    "#25262a",
+    "#b32035",
+    "#227549",
+    "#8c5e1a",
+    "#2d60b4",
+    "#903b8f",
+    "#1f7183",
+    "#84868c",
+]
+brights = [
+    "#56585e",
+    "#cc2b40",
+    "#238050",
+    "#9a6418",
+    "#346ecd",
+    "#a445a3",
+    "#1b7b8f",
+    "#9d9ea3",
+]

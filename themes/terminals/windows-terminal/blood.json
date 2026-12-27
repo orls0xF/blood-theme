@@ -1,0 +1,50 @@
+{
+  "schemes": [
+    {
+      "name": "Blood Dark",
+      "background": "#0a0a0a",
+      "foreground": "#f2f2f2",
+      "cursorColor": "#ff4258",
+      "selectionBackground": "#dc1f3a",
+      "black": "#2c2d34",
+      "brightBlack": "#80838c",
+      "red": "#f46e73",
+      "brightRed": "#fc9192",
+      "green": "#7dcfa1",
+      "brightGreen": "#97e5b8",
+      "yellow": "#edc478",
+      "brightYellow": "#fada99",
+      "blue": "#84b0f0",
+      "brightBlue": "#a2c6fb",
+      "purple": "#d394d6",
+      "brightPurple": "#e4afe6",
+      "cyan": "#85cfda",
+      "brightCyan": "#a5e4ee",
+      "white": "#c6c7cb",
+      "brightWhite": "#f1f2f4"
+    },
+    {
+      "name": "Blood Light",
+      "background": "#fcfbfa",
+      "foreground": "#0a0a0a",
+      "cursorColor": "#bd1530",
+      "selectionBackground": "#dc1f3a",
+      "black": "#25262a",
+      "brightBlack": "#56585e",
+      "red": "#b32035",
+      "brightRed": "#cc2b40",
+      "green": "#227549",
+      "brightGreen": "#238050",
+      "yellow": "#8c5e1a",
+      "brightYellow": "#9a6418",
+      "blue": "#2d60b4",
+      "brightBlue": "#346ecd",
+      "purple": "#903b8f",
+      "brightPurple": "#a445a3",
+      "cyan": "#1f7183",
+      "brightCyan": "#1b7b8f",
+      "white": "#84868c",
+      "brightWhite": "#9d9ea3"
+    }
+  ]
+}

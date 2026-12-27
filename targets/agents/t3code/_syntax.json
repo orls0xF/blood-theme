@@ -1,0 +1,5 @@
+{
+  {{#each treesitter}}{{#each names}}"{{it}}": { "color": "{{color}}", "font_style": "{{font | map italic=italic else=normal}}", "font_weight": {{font | map bold=700 else=400}} },
+  {{/each}}{{/each}}
+  "foreground": { "color": "{{text.code}}" }
+}

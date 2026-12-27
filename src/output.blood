@@ -1,0 +1,95 @@
+/// What a rendered file must pass before it is written.
+namespace theme
+
+/// `text` indented the same way everywhere, once it is valid JSON without repeated keys.
+pub fn tidy_json(source: str, text: str) -> str fails { Fault } {
+    let value = try { std.json.Value.parse(text)? } catch { e => fail Fault.at(source, "not JSON after rendering: ${e.format()}") }
+    if repeated_key(value) is .Some(key) { fail Fault.at(source, "the key \"$key\" appears twice") }
+    (std.json.format_pretty(text) ?? "").concat("\n")
+}
+
+priv fn repeated_key(v: std.json.Value) -> Option<str> {
+    match v {
+        .Object { keys, values } => {
+            let seen: Set<str> = Set.new()
+            for i in 0..keys.len() {
+                if !seen.insert(keys[i].clone()) { return .Some(keys[i].clone()) }
+                if repeated_key(values[i]) is .Some(key) { return .Some(key) }
+            }
+            .None
+        },
+        .List { items } => {
+            for i in 0..items.len() { if repeated_key(items[i]) is .Some(key) { return .Some(key) } }
+            .None
+        },
+        .Null | .Bool(_) | .Number(_) | .Str(_) => .None,
+    }
+}
+
+/// The keys of the JSON in `text` against the app's own list. A dark-only family may lack an object
+/// that only holds the light theme, but never all of them.
+pub fn check_keys(source: str, text: str, k: Keys, names: Vec<str>, both_modes: bool) fails { Fault } {
+    let root = std.json.Value.parse(text) ?? .Null
+    let found: u64 = 0
+    for at in k.at {
+        let objects = objects_at(root, at.split("."))
+        if objects.is_empty() && both_modes { fail Fault.at(source, "there is no object at `$at`") }
+        for object in objects {
+            found = found + 1
+            let .Object { keys, .. } = object else { fail Fault.at(source, "`$at` is not an object") }
+            for i in 0..keys.len() {
+                if !names.contains(keys[i]) { fail Fault.at(source, "the app has no `${keys[i]}` in `$at` (${k.list})") }
+            }
+            for name in names {
+                if k.complete && object.get_view(name) is .None { fail Fault.at(source, "`$at` lacks `$name` (${k.list})") }
+            }
+        }
+    }
+    if found == 0 { fail Fault.at(source, "none of the objects in `keys.at` exist") }
+}
+
+priv fn objects_at(value: std.json.Value, path: Vec<str>) -> Vec<std.json.Value> {
+    let level: Vec<std.json.Value> = [value.clone()]
+    for key in path {
+        let next: Vec<std.json.Value> = []
+        for v in level {
+            let child = v.get(key) ?? .Null
+            match child {
+                .Null => {},
+                .List { items } => { for i in 0..items.len() { next.push(items[i].clone()) } },
+                .Object { .. } | .Bool(_) | .Number(_) | .Str(_) => next.push(child),
+            }
+        }
+        level = next
+    }
+    level
+}
+
+pub fn check_toml(source: str, text: str) fails { Fault } {
+    try { let _ = toml.parse(text)? } catch {
+        toml.Error { line, msg, .. } => fail Fault.at(source, "not TOML after rendering, line $line: $msg"),
+    }
+}
+
+/// Well-formed tags, each closed in order.
+pub fn check_xml(source: str, text: str) fails { Fault } {
+    let s = xml.Scanner.new()
+    s.push(text)
+    s.finish()
+    let open: Vec<str> = []
+    loop {
+        let step = try { s.next()? } catch { _ => fail Fault.at(source, "not XML after rendering, byte ${s.offset()}") }
+        match step {
+            .Token { token } => {
+                let name = std.text.from_utf8_slice(token.qualified(s.buffer())) ?? ""
+                if token.kind is .StartTag { open.push(name) }
+                else if token.kind is .EndTag {
+                    let last = open.pop() ?? "nothing"
+                    if last != name { fail Fault.at(source, "not XML after rendering: </$name> closes <$last>") }
+                }
+            },
+            .NeedMore | .Eof => break,
+        }
+    }
+    if !open.is_empty() { fail Fault.at(source, "not XML after rendering: <${open[open.len() - 1]}> is never closed") }
+}

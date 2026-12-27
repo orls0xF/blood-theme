@@ -1,0 +1,48 @@
+namespace theme.spec_tests
+
+priv fn real_spec() -> Vec<theme.Output> needs { std.sys.Fs } fails { std.sys.IoError, theme.Fault } {
+    [theme.Output { path: path.clone(), text: theme.read_file(path)? } for path in theme.list_files("spec")?]
+}
+
+/// The error after `from` becomes `to` in one file of `spec`, or "ok".
+priv fn after(spec: Vec<theme.Output>, file: str, from: str, to: str) -> str {
+    let files: Vec<theme.Output> = []
+    for f in spec {
+        files.push(theme.Output { path: f.path.clone(), text: if f.path == file { f.text.replace(from, to) } else { f.text.clone() } })
+    }
+    provide { std.sys.MemFs } {
+        try {
+            theme.write_files(files)?
+            let _ = theme.load_spec("spec")?
+            "ok"
+        } catch {
+            theme.Fault { file: at, line, why } => "${theme.Fault { file: at, line, why }}",
+            std.sys.IoError { path, .. } => "io $path",
+        }
+    }
+}
+
+test "a palette mistake names the role" {
+    provide { std.sys.Host } {
+        let spec = real_spec()?
+        let dark = "spec/palettes/dark.toml"
+        let keyword = "keyword = \"{color.red}\""
+        assert after(spec, "", "", "") == "ok"
+        assert after(spec, dark, keyword, "keyword = \"{color.rad}\"") == "$dark: no color or role `color.rad`"
+        assert after(spec, dark, keyword, "") == "$dark: missing role `syntax.keyword`"
+        assert after(spec, dark, keyword, "keywrod = \"{color.red}\"") == "$dark: unknown role `syntax.keywrod`"
+        assert after(spec, dark, "removed = \"{color.red}1f\"", "removed = \"{color.red}1\"").contains("{group.name}1f")
+        assert after(spec, dark, "attribute = \"{syntax.function}\"", "attribute = \"{syntax.attribute}\"").contains("refers to itself")
+        assert after(spec, dark, "hex = \"#686868\"", "hex = \"#444444\"").contains("has contrast")
+        assert after(spec, dark, "hex = \"#686868\"", "hex = \"#68686\"").contains("not #rrggbb")
+        assert after(spec, dark, "hex = \"#686868\"", "hex = \"#dc1f3a\"").contains("repeats `color.grey`")
+        assert after(spec, dark, "raised = \"{color.panel}\"", "raised = \"{color.black}\"").contains("look the same")
+    }
+}
+
+test "a map must send every name of Blood's grammar to the right role" {
+    provide { std.sys.Host } {
+        let map = "spec/maps/textmate.toml"
+        assert after(real_spec()?, map, "\"storage.type.string\", ", "") == "$map: Blood's `storage.type.string` gets syntax.keyword, not syntax.string"
+    }
+}

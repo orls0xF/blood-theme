@@ -1,0 +1,29 @@
+{
+  "name": "{{name}}",
+  "base": "{{appearance}}",
+  "overrides": {
+    "claude": "{{accent.base}}",
+    "text": "{{text.primary}}",
+    "inverseText": "{{accent.on}}",
+    "inactive": "{{text.tertiary}}",
+    "subtle": "{{border.hover}}",
+    "suggestion": "{{status.info}}",
+    "permission": "{{status.info}}",
+    "remember": "{{syntax.string}}",
+    "success": "{{status.success}}",
+    "error": "{{status.error}}",
+    "warning": "{{status.warning}}",
+    "merged": "{{status.conflict}}",
+    "promptBorder": "{{border.control}}",
+    "planMode": "{{status.info}}",
+    "autoAccept": "{{status.conflict}}",
+    "bashBorder": "{{accent.base}}",
+    "diffAdded": "{{diff.added | over surface.ground}}",
+    "diffRemoved": "{{diff.removed | over surface.ground}}",
+    "userMessageBackground": "{{surface.raised}}",
+    "userMessageBackgroundHover": "{{surface.inset}}",
+    "bashMessageBackgroundColor": "{{surface.raised}}",
+    "memoryBackgroundColor": "{{surface.raised}}",
+    "selectionBg": "{{selection.background}}"
+  }
+}

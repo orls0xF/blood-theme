@@ -1,0 +1,14 @@
+docs = "https://www.sublimetext.com/docs/color_schemes_tmtheme.html"
+verify = [["plutil", "-lint", "{{out}}/{{id}}.tmTheme"]]
+
+[[app]]
+name = "Sublime Text"
+install = "Copy the .tmTheme files to Packages/User (Preferences: Browse Packages), then UI: Select Color Scheme"
+
+[[app]]
+name = "Codex CLI"
+install = "Copy the .tmTheme files to ~/.codex/themes, then `/theme`"
+
+[[app]]
+name = "bat, delta"
+install = "Copy the .tmTheme files to `$(bat --config-dir)/themes`, run `bat cache --build`, then `bat --theme={{family.id}}-dark`"

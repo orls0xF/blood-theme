@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "name": "{{family.name}}",
+  {{#with dark}}
+  "appearance": "dark",
+  "canvas": "{{surface.chrome}}",
+  "accent": "{{accent.base}}",
+  "colors": {{> _colors.json}},
+  "css": "::selection { background: {{selection.solid}}; color: {{selection.on_solid}}; }",
+  {{/with}}
+  {{#with light}}
+  "variants": { "light": {{> _colors.json}} },
+  {{/with}}
+  "syntax": {
+    {{#with dark}}"dark": {{> _syntax.json}}{{/with}}
+    {{#with light}}, "light": {{> _syntax.json}}{{/with}}
+  }
+}

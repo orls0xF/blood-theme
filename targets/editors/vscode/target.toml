@@ -1,0 +1,15 @@
+docs = "https://code.visualstudio.com/api/references/theme-color"
+alpha = true
+
+[[app]]
+name = "VS Code"
+install = "In themes/editors/vscode run `npx @vscode/vsce package --no-dependencies`, then Extensions: Install from VSIX"
+
+[[app]]
+name = "Cursor, Windsurf, VSCodium"
+install = "The same .vsix"
+
+[[keys]]
+file = "themes/{{id}}-color-theme.json"
+at = ["colors"]
+list = "_colors.txt"

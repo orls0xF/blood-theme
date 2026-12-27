@@ -1,0 +1,45 @@
+/// sRGB colors packed as `0xRRGGBBAA`, the form `color.parse_hex` returns.
+namespace theme
+
+@derive(Copy, Eq, Show)
+pub struct Color { pub rgba: u32 }
+
+pub fn Color.parse(text: str) -> Option<Color> {
+    if color.parse_hex(text) is .Some(rgba) { .Some(Color { rgba }) } else { .None }
+}
+
+/// Channel 0 to 3: red, green, blue, alpha.
+pub fn Color.channel(c: Color, i: u32) -> u32 { (c.rgba >> (24 - 8 * i)) & 0xff }
+
+pub fn Color.is_opaque(c: Color) -> bool { c.channel(3) == 0xff }
+
+/// The same color with alpha 0 to 255.
+pub fn Color.with_alpha(c: Color, alpha: u32) -> Color { Color { rgba: (c.rgba & 0xffff_ff00) | alpha } }
+
+/// `#rrggbb`, or `#rrggbbaa` when the color is translucent.
+pub fn Color.hex(c: Color) -> str {
+    let digits: [u8] = "0123456789abcdef"
+    let count: u32 = if c.is_opaque() { 6 } else { 8 }
+    let out = std.bytes.Bytes.with_capacity(9)
+    out.push_byte('#')
+    for i in 0..count { out.push_byte(digits[((c.rgba >> (28 - 4 * i)) & 15).to_u64()]) }
+    out.to_str() ?? ""
+}
+
+/// The opaque color seen when `c` is painted over an opaque `under`.
+pub fn Color.over(c: Color, under: Color) -> Color {
+    let a = c.channel(3)
+    let rgba: u32 = 0
+    for i in 0..3u32 {
+        let mixed = (c.channel(i) * a + under.channel(i) * (255 - a) + 127) / 255
+        rgba = (rgba << 8) | mixed
+    }
+    Color { rgba: (rgba << 8) | 0xff }
+}
+
+/// WCAG 2 contrast of two opaque colors.
+pub fn Color.contrast(a: Color, b: Color) -> f64 { color.contrast_ratio(a.linear(), b.linear()) }
+
+priv fn Color.linear(c: Color) -> color.Rgb {
+    color.Rgb.from_srgb_u8(c.channel(0).to_u8(), c.channel(1).to_u8(), c.channel(2).to_u8())
+}

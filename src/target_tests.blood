@@ -1,0 +1,92 @@
+namespace theme.target_tests
+
+test "the repository holds no code but Blood" {
+    let code: Vec<str> = ["js", "mjs", "cjs", "ts", "jsx", "tsx", "py", "rb", "sh", "bash", "zsh", "ps1", "lua", "go", "rs", "c", "swift", "pl", "php"]
+    provide { std.sys.Host } {
+        let bad: Vec<str> = []
+        for dir in ["spec", "targets", "src", ".github"] {
+            for path in theme.list_files(dir)? {
+                let words = path.split(".")
+                if code.contains(words[words.len() - 1]) { bad.push(path.clone()) }
+                if !path.ends_with(".vim") { continue }
+                // Neovim's format is a script. Ours only sets values.
+                for line in theme.read_file(path)?.lines() {
+                    if line.is_empty() || line.starts_with("\"") || line.starts_with("{{") || line == "highlight clear" { continue }
+                    let plain = line.starts_with("highlight ") || line.starts_with("let g:") || line.starts_with("set background=")
+                    if !plain || line.contains("|") && !line.contains("{{") { bad.push("$path: $line") }
+                }
+            }
+        }
+        assert std.text.join(bad, ", ") == ""
+    }
+}
+
+/// Blood's own table, editors/README.md at 91b6fea2, then ours.
+test "every editor Blood supports has a theme, and so do the apps we promise" {
+    provide { std.sys.Host } {
+        let names = ""
+        for t in theme.load_targets("targets")? { for app in t.manifest.app { names.push("${app.name}, ") } }
+        for name in ["VS Code", "Cursor", "Windsurf", "VSCodium", "Zed", "Neovim", "Sublime Text", "tree-sitter CLI"] { assert names.contains("$name, ") }
+        for name in ["T3 Code", "Claude Code", "opencode", "Codex CLI", "Pi"] { assert names.contains("$name, ") }
+        for name in ["Ghostty", "kitty", "Alacritty", "WezTerm", "iTerm2", "Windows Terminal", "Warp"] { assert names.contains("$name, ") }
+    }
+}
+
+test "committed theme files are up to date (run `blood run -- build`)" {
+    provide { std.sys.Host } {
+        let targets = theme.load_targets("targets")?
+        let files = theme.render_all(theme.load_spec("spec")?, targets)?
+        assert std.text.join(theme.drift(files, theme.folders(targets))?, ", ") == ""
+        let seen: Set<str> = Set.new()
+        for file in files { assert seen.insert(file.path.clone()) }
+    }
+}
+
+test "drift names a missing, an edited and a left-over file" {
+    let files: Vec<theme.Output> = [theme.Output { path: "themes/a/1", text: "1" }, theme.Output { path: "colors/b", text: "2" }]
+    let folders: Vec<str> = ["themes", "colors"]
+    provide { std.sys.MemFs } {
+        assert theme.drift(files, folders)? == ["themes/a/1", "colors/b"]
+        theme.write_files(files)?
+        assert theme.drift(files, folders)? == []
+        std.sys.write_text("colors/b", "edited")?
+        std.sys.write_text("themes/a/old", "")?
+        assert theme.drift(files, folders)? == ["colors/b", "themes/a/old"]
+    }
+}
+
+/// The error for a one-file target, or "ok".
+priv fn try_target(manifest: str, name: str, template: str) -> str {
+    let more: Vec<theme.Output> = [
+        theme.Output { path: "LICENSE", text: "MIT" },
+        theme.Output { path: "targets/k/x/target.toml", text: "docs = \"d\"\napp = [{ name = \"X\", install = \"i\" }]\n$manifest" },
+        theme.Output { path: "targets/k/x/_keys.txt", text: "# source\na\nb\n" },
+        theme.Output { path: "targets/k/x/$name", text: template.clone() },
+    ]
+    let ground: str = r##"{"family":{"id":"x"},"themes":[],"dark":{},"light":null,"one":"#111111","two":"#222222"}"##
+    provide { std.sys.MemFs } {
+        try {
+            theme.write_files(more)?
+            let spec = theme.Spec { root: std.json.Value.parse(ground) ?? .Null, whole: [["one", "two"]] }
+            let _ = theme.render_all(spec, theme.load_targets("targets")?)?
+            "ok"
+        } catch {
+            theme.Fault { why, .. } => why,
+            std.sys.IoError { path, .. } => "io $path",
+        }
+    }
+}
+
+test "a target mistake is found before anything is written" {
+    let keys = "keys = [{ file = \"f.json\", at = [\"c\"], list = \"_keys.txt\", complete = true }]"
+    assert try_target(keys, "f.json", "{\"c\": {\"a\": 1, \"b\": 2}}") == "ok"
+    assert try_target(keys, "f.json", "{\"c\": {\"a\": 1, \"bb\": 2}}") == "the app has no `bb` in `c` (_keys.txt)"
+    assert try_target(keys, "f.json", "{\"c\": {\"a\": 1}}") == "`c` lacks `b` (_keys.txt)"
+    assert try_target(keys, "f.json", "{\"d\": {}}") == "none of the objects in `keys.at` exist"
+    assert try_target(keys, "g.json", "{}") == "`keys` is about `f.json`, which isn't there"
+    assert try_target("", "f.json", "{\"a\": 1, \"a\": 2}") == "the key \"a\" appears twice"
+    assert try_target("", "f.toml", "a = \"x").starts_with("not TOML after rendering")
+    assert try_target("", "f.tmTheme", "<?xml version=\"1.0\"?><a><b></a>").starts_with("not XML after rendering")
+    assert try_target("", "f", "{{one}}") == "never uses two, but does use its group"
+    assert try_target("alhpa = true", "f", "x").contains("alhpa")
+}

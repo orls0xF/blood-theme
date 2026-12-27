@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>name</key><string>{{name}}</string>
+  <key>settings</key>
+  <array>
+    <dict>
+      <key>settings</key>
+      <dict>
+        <key>background</key><string>{{surface.ground}}</string>
+        <key>foreground</key><string>{{text.code}}</string>
+        <key>caret</key><string>{{accent.bright}}</string>
+        <key>lineHighlight</key><string>{{surface.raised}}</string>
+        <key>selection</key><string>{{selection.background}}</string>
+        <key>gutterForeground</key><string>{{text.tertiary}}</string>
+        <key>findHighlight</key><string>{{search.active}}</string>
+        <key>findHighlightForeground</key><string>{{search.on_active}}</string>
+      </dict>
+    </dict>
+    {{#each textmate}}<dict>
+      <key>scope</key><string>{{names | join ,}}</string>
+      <key>settings</key>
+      <dict><key>foreground</key><string>{{color}}</string><key>fontStyle</key><string>{{font}}</string></dict>
+    </dict>
+    {{/each}}<dict>
+      <key>scope</key><string>markup.inserted, diff.inserted</string>
+      <key>settings</key>
+      <dict><key>foreground</key><string>{{status.success}}</string><key>background</key><string>{{diff.added | over surface.ground}}</string></dict>
+    </dict>
+    <dict>
+      <key>scope</key><string>markup.deleted, diff.deleted</string>
+      <key>settings</key>
+      <dict><key>foreground</key><string>{{status.error}}</string><key>background</key><string>{{diff.removed | over surface.ground}}</string></dict>
+    </dict>
+  </array>
+</dict>
+</plist>

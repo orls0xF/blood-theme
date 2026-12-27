@@ -1,0 +1,7 @@
+docs = "https://neovim.io/doc/user/syntax.html"
+out = "colors"     # plugin managers load colors/ from the repository root only
+verify = [["nvim", "--clean", "--headless", "--cmd", "set rtp^={{out}}/..", "+try | colorscheme {{id}} | catch | cquit | endtry", "+q"]]
+
+[[app]]
+name = "Neovim"
+install = "Add this repository to your plugin manager, then `:colorscheme {{family.id}}-dark`"

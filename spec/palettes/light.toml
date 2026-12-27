@@ -1,0 +1,102 @@
+# The site has no light mode. Surfaces and syntax come from Bloodletter (aewing/bloodletter 3a68ac75).
+name = "Light"
+appearance = "light"
+
+[color]
+paper  = { hex = "#fcfbfa", from = "bloodletter monaco.js editor background" }
+chrome = { hex = "#f4f3f1", from = "bloodletter app.css" }
+sunk   = { hex = "#eae8e5", from = "bloodletter app.css" }
+active = { hex = "#f1efec", from = "bloodletter monaco.js active line" }
+line   = { hex = "#d5d2ce", from = "bloodletter app.css" }
+faint  = { hex = "#8f8c89", from = "bloodletter app.css" }
+grey   = { hex = "#666462", from = "bloodletter monaco.js comment" }
+soft   = { hex = "#5c5a58", from = "bloodletter app.css" }
+ink    = { hex = "#0a0a0a", from = "bloodletter app.css" }
+white  = { hex = "#ffffff", from = "bloodletter app.css" }
+red    = { hex = "#dc1f3a", from = "bloodletter app.css stamp" }
+hot    = { hex = "#ee213f", from = "bloodletter app.css brightness(1.08)" }
+deep   = { hex = "#bd1530", from = "bloodletter monaco.js keyword" }
+blush  = { hex = "#f7d9de", from = "bloodletter app.css" }
+rose   = { hex = "#f3c3cb", from = "bloodletter monaco.js selection" }
+umber  = { hex = "#6b5648", from = "bloodletter monaco.js type" }
+ochre  = { hex = "#7a5a00", from = "bloodletter monaco.js string" }
+leaf   = { hex = "#326428", from = "bloodletter app.css" }
+
+[surface]
+ground = "{color.paper}"
+chrome = "{color.chrome}"
+raised = "{color.active}"
+inset = "{color.sunk}"
+selected = "{color.blush}"
+
+[text]
+primary = "{color.ink}"
+code = "{color.ink}"
+secondary = "{color.soft}"
+tertiary = "{color.grey}"
+disabled = "{color.faint}"
+
+[border]
+subtle = "{color.sunk}"
+default = "{color.line}"
+control = "{color.line}"
+hover = "{color.faint}"
+focus = "{color.deep}"
+
+[accent]
+base = "{color.red}"
+on = "{color.white}"
+hover = "{color.hot}"
+active = "{color.deep}"
+bright = "{color.deep}"
+
+[status]
+success = "{color.leaf}"
+warning = "{ansi.yellow}"
+error = "{color.deep}"
+info = "{ansi.blue}"
+conflict = "{ansi.magenta}"
+
+[diff]
+added = "{color.leaf}1a"      # derived: leaf at 10%
+removed = "{color.deep}1a"    # derived: deep at 10%
+
+[search]
+active = "{color.red}"
+on_active = "{color.white}"
+match = "{color.ochre}33"     # derived: ochre at 20%
+
+[selection]
+background = "{color.rose}"
+solid = "{color.red}"
+on_solid = "{color.white}"
+
+[syntax]
+keyword = "{color.deep}"
+type = "{color.umber}"
+function = "{color.ink}"
+attribute = "{color.grey}"
+string = "{color.ochre}"
+number = "{syntax.string}"
+punctuation = "{color.grey}"
+comment = "{color.grey}"
+plain = "{text.code}"
+
+# Blood's own terminal, "Light": pkg/ui/terminal/theme.blood
+[ansi]
+black = "#25262a"
+red = "#b32035"
+green = "#227549"
+yellow = "#8c5e1a"
+blue = "#2d60b4"
+magenta = "#903b8f"
+cyan = "#1f7183"
+white = "#84868c"
+bright_black = "#56585e"
+bright_red = "#cc2b40"
+bright_green = "#238050"
+bright_yellow = "#9a6418"
+bright_blue = "#346ecd"
+bright_magenta = "#a445a3"
+bright_cyan = "#1b7b8f"
+bright_white = "#9d9ea3"

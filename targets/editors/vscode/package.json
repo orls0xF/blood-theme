@@ -1,0 +1,18 @@
+{
+  "name": "{{family.id}}-theme",
+  "displayName": "{{family.name}} Theme",
+  "publisher": "{{family.publisher}}",
+  "version": "{{family.version}}",
+  "description": "{{family.about}}",
+  "license": "{{family.license}}",
+  "repository": { "type": "git", "url": "{{family.repo}}", "directory": "themes/editors/vscode" },
+  "engines": { "vscode": "^1.70.0" },
+  "categories": ["Themes"],
+  "contributes": {
+    "themes": [
+      {{#each themes ,}}
+      { "label": "{{name}}", "uiTheme": "{{appearance | map dark=vs-dark light=vs}}", "path": "./themes/{{id}}-color-theme.json" }
+      {{/each}}
+    ]
+  }
+}

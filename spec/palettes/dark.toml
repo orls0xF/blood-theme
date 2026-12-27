@@ -1,0 +1,108 @@
+# blood-lang.org. `from` says where each color was read, at anomalyco/blood 91b6fea2.
+# A role is "{group.name}", or "{group.name}1f" for the same color with alpha 1f.
+name = "Dark"
+appearance = "dark"
+
+[color]
+black   = { hex = "#0a0a0a", from = "landing.css --bs-ground" }
+panel   = { hex = "#131211", from = "changelog.css:31 --bs-surface" }
+window  = { hex = "#191816", from = "Ui.css:26 .ui-window[data-os=macOS]" }
+wine    = { hex = "#36171f", from = "landing.css:1949 .rd-ink-bar:hover" }
+plum    = { hex = "#4b1a26", from = "landing.css:2094 @keyframes rd-kick-ink-a" }
+rule    = { hex = "#222120", from = "changelog.css:33 --bs-rule" }
+line    = { hex = "#262626", from = "landing.css:1592 .tp-index --rule" }
+control = { hex = "#343230", from = "changelog.css:34 --bs-rule-strong" }
+ash     = { hex = "#5a5650", from = "home-preview.css:122 .start-command:hover" }
+grey    = { hex = "#686868", from = "landing.css:1333 --bs-ink-3" }
+smoke   = { hex = "#898989", from = "home-preview.css:62 --bs-ink-3" }
+silver  = { hex = "#a2a2a2", from = "home-preview.css:62 --bs-ink-2" }
+bone    = { hex = "#e3e1dd", from = "Source.css .home-source" }
+paper   = { hex = "#f2f2f2", from = "landing.css --bs-head-ink" }
+white   = { hex = "#ffffff", from = "landing.css:306 .tk-f" }
+red     = { hex = "#dc1f3a", from = "landing.css --bs-red" }
+hot     = { hex = "#f23652", from = "landing.css:1437 .bs-stamp:hover" }
+deep    = { hex = "#c0182f", from = "landing.css:1439 .bs-stamp:active" }
+bright  = { hex = "#ff4258", from = "changelog.css:36 --bs-red-bright" }
+stone   = { hex = "#a8a195", from = "landing.css .tk-t" }
+sand    = { hex = "#d1bc8c", from = "landing.css .tk-s" }
+moss    = { hex = "#9ccb7e", from = "Incremental.css:55 .ic-mark" }
+plus    = { hex = "#86b36a21", from = "Incremental.css:54" }
+
+[surface]
+ground = "{color.black}"
+chrome = "{color.black}"
+raised = "{color.panel}"
+inset = "{color.window}"
+selected = "{color.wine}"
+
+[text]
+primary = "{color.paper}"
+code = "{color.bone}"
+secondary = "{color.silver}"
+tertiary = "{color.smoke}"
+disabled = "{color.grey}"
+
+[border]
+subtle = "{color.rule}"
+default = "{color.line}"
+control = "{color.control}"
+hover = "{color.ash}"
+focus = "{accent.base}"
+
+[accent]
+base = "{color.red}"
+on = "{color.black}"
+hover = "{color.hot}"
+active = "{color.deep}"
+bright = "{color.bright}"
+
+[status]
+success = "{color.moss}"
+warning = "{ansi.yellow}"
+error = "{color.bright}"
+info = "{ansi.blue}"
+conflict = "{ansi.magenta}"
+
+[diff]
+added = "{color.plus}"
+removed = "{color.red}1f"   # Incremental.css:51
+
+[search]
+active = "{color.red}"
+on_active = "{color.black}"
+match = "{color.sand}33"     # derived: sand at 20%
+
+[selection]
+background = "{color.plum}"
+solid = "{color.red}"
+on_solid = "{color.white}"
+
+[syntax]
+keyword = "{color.red}"
+type = "{color.stone}"
+function = "{color.white}"
+attribute = "{syntax.function}"
+string = "{color.sand}"
+number = "{syntax.string}"
+punctuation = "{color.grey}"
+comment = "{color.grey}"
+plain = "{text.code}"
+
+# Blood's own terminal, "Dark": pkg/ui/terminal/theme.blood
+[ansi]
+black = "#2c2d34"
+red = "#f46e73"
+green = "#7dcfa1"
+yellow = "#edc478"
+blue = "#84b0f0"
+magenta = "#d394d6"
+cyan = "#85cfda"
+white = "#c6c7cb"
+bright_black = "#80838c"
+bright_red = "#fc9192"
+bright_green = "#97e5b8"
+bright_yellow = "#fada99"
+bright_blue = "#a2c6fb"
+bright_magenta = "#e4afe6"
+bright_cyan = "#a5e4ee"
+bright_white = "#f1f2f4"

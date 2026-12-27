@@ -1,0 +1,114 @@
+# Tree-sitter captures -> roles. Used by Zed, Neovim and T3 Code.
+
+[[rule]]
+role = "syntax.comment"
+font = "italic"
+names = ["comment", "comment.doc"]
+
+[[rule]]
+role = "syntax.keyword"
+names = ["keyword", "boolean", "variable.special", "variable.builtin", "constant.builtin", "preproc", "tag"]
+
+[[rule]]
+role = "syntax.type"
+names = ["type", "type.builtin", "constructor", "constant", "variant", "enum"]
+
+[[rule]]
+role = "syntax.function"
+names = ["function", "function.call", "function.builtin"]
+
+[[rule]]
+role = "syntax.attribute"
+names = ["attribute"]
+
+[[rule]]
+role = "syntax.string"
+names = ["string", "string.escape", "string.regex", "string.special", "string.special.symbol"]
+
+[[rule]]
+role = "syntax.number"
+names = ["number"]
+
+[[rule]]
+role = "syntax.punctuation"
+names = ["operator", "punctuation", "punctuation.bracket", "punctuation.delimiter", "punctuation.special"]
+
+[[rule]]
+role = "syntax.plain"
+names = ["variable", "variable.parameter", "property", "namespace", "module", "embedded"]
+
+[[rule]]
+role = "syntax.keyword"
+font = "bold"
+names = ["title", "markup.heading"]
+
+# Not in Blood: Markdown, CSS, Rust and diffs, and Zed's inlay hints and edit predictions.
+[[rule]]
+role = "syntax.keyword"
+names = ["selector"]
+
+[[rule]]
+role = "syntax.type"
+names = ["selector.pseudo"]
+
+[[rule]]
+role = "syntax.string"
+names = ["text.literal", "link_uri"]
+
+[[rule]]
+role = "syntax.plain"
+names = ["primary", "link_text"]
+
+[[rule]]
+role = "accent.bright"
+names = ["label", "lifetime"]
+
+[[rule]]
+role = "text.primary"
+font = "italic"
+names = ["emphasis"]
+
+[[rule]]
+role = "text.primary"
+font = "bold"
+names = ["emphasis.strong"]
+
+[[rule]]
+role = "syntax.comment"
+font = "italic"
+names = ["hint", "predictive"]
+
+[[rule]]
+role = "status.success"
+names = ["diff.plus"]
+
+[[rule]]
+role = "status.error"
+names = ["diff.minus"]
+
+# Every capture in Blood's queries (editors/tree-sitter/queries/highlights.scm, 91b6fea2).
+[blood]
+"attribute" = "syntax.attribute"
+"boolean" = "syntax.keyword"
+"comment" = "syntax.comment"
+"comment.doc" = "syntax.comment"
+"constant" = "syntax.type"
+"constructor" = "syntax.type"
+"function" = "syntax.function"
+"function.call" = "syntax.function"
+"keyword" = "syntax.keyword"
+"number" = "syntax.number"
+"operator" = "syntax.punctuation"
+"property" = "syntax.plain"
+"punctuation.bracket" = "syntax.punctuation"
+"punctuation.delimiter" = "syntax.punctuation"
+"string" = "syntax.string"
+"string.escape" = "syntax.string"
+"string.special" = "syntax.string"
+"string.special.symbol" = "syntax.string"
+"type" = "syntax.type"
+"type.builtin" = "syntax.type"
+"variable" = "syntax.plain"
+"variable.parameter" = "syntax.plain"
+"variable.special" = "syntax.keyword"
+"variant" = "syntax.type"

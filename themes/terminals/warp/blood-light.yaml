@@ -1,0 +1,25 @@
+name: Blood Light
+accent: '#bd1530'
+cursor: '#bd1530'
+background: '#fcfbfa'
+foreground: '#0a0a0a'
+details: lighter
+terminal_colors:
+  normal:
+    black: '#25262a'
+    red: '#b32035'
+    green: '#227549'
+    yellow: '#8c5e1a'
+    blue: '#2d60b4'
+    magenta: '#903b8f'
+    cyan: '#1f7183'
+    white: '#84868c'
+  bright:
+    black: '#56585e'
+    red: '#cc2b40'
+    green: '#238050'
+    yellow: '#9a6418'
+    blue: '#346ecd'
+    magenta: '#a445a3'
+    cyan: '#1b7b8f'
+    white: '#9d9ea3'

@@ -1,0 +1,13 @@
+# The project's own facts. A new name or a release is an edit here.
+name = "Blood"
+id = "blood"     # lowercase letters, digits and dashes: it becomes file names and extension ids
+version = "0.1.0"
+author = "blood-theme contributors"
+publisher = "orls0xF"
+repo = "https://github.com/orls0xF/blood-theme"
+license = "MIT"
+about = "Unofficial color theme based on blood-lang.org. Not affiliated with the Blood project."
+
+# Files of palettes/, in the order apps list them. The first dark and the first light one are the
+# pair for apps that keep both modes in one file. Without a light one, every target is dark only.
+themes = ["dark", "light"]

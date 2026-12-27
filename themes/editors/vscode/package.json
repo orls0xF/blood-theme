@@ -1,0 +1,33 @@
+{
+  "name": "blood-theme",
+  "displayName": "Blood Theme",
+  "publisher": "orls0xF",
+  "version": "0.1.0",
+  "description": "Unofficial color theme based on blood-lang.org. Not affiliated with the Blood project.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/orls0xF/blood-theme",
+    "directory": "themes/editors/vscode"
+  },
+  "engines": {
+    "vscode": "^1.70.0"
+  },
+  "categories": [
+    "Themes"
+  ],
+  "contributes": {
+    "themes": [
+      {
+        "label": "Blood Dark",
+        "uiTheme": "vs-dark",
+        "path": "./themes/blood-dark-color-theme.json"
+      },
+      {
+        "label": "Blood Light",
+        "uiTheme": "vs",
+        "path": "./themes/blood-light-color-theme.json"
+      }
+    ]
+  }
+}

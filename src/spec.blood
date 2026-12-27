@@ -1,0 +1,225 @@
+/// Loads spec/: the roles, the palettes that fill them, and the maps from grammar names to roles.
+/// Nothing in this engine knows a role or an app by name; spec/roles.toml and targets/ are the lists.
+namespace theme
+
+@derive(std.Json)
+@std.Json(deny_unknown_fields)
+pub struct Family {
+    pub name: str,
+    pub id: str,
+    pub version: str,
+    pub author: str,
+    pub publisher: str,
+    pub repo: str,
+    pub license: str,
+    pub about: str,
+    pub themes: Vec<str>,
+}
+
+@derive(std.Json)
+@std.Json(deny_unknown_fields)
+priv struct Roles {
+    whole: Vec<str>,
+    roles: Map<str, Map<str, str>>,
+    contrast: Vec<Contrast>,
+    distinct: Vec<Distinct>,
+}
+
+@derive(std.Json)
+@std.Json(deny_unknown_fields)
+priv struct Contrast { on: str, min: f64, text: Vec<str> }
+
+@derive(std.Json)
+@std.Json(deny_unknown_fields)
+priv struct Distinct { roles: Vec<str> }
+
+@derive(std.Json)
+@std.Json(deny_unknown_fields)
+priv struct Source { hex: str, from: str }
+
+@derive(std.Json)
+@std.Json(deny_unknown_fields)
+priv struct Names {
+    rule: Vec<Rule>,
+    /// Name in Blood's own grammar -> the role it must get.
+    blood: Map<str, str>,
+}
+
+@derive(std.Json)
+@std.Json(deny_unknown_fields)
+priv struct Rule {
+    role: str,
+    names: Vec<str>,
+    @std.Json(default: true) font: str,
+}
+
+pub struct Spec {
+    /// What a template sees: `family`, `themes`, and the pair `dark` and `light` (null when there is none).
+    pub root: std.json.Value,
+    /// Lists of roles that a target must use together or not at all.
+    pub whole: Vec<Vec<str>>,
+}
+
+pub fn load_spec(dir: str) -> Spec needs { std.sys.Fs } fails { Fault } {
+    let family_file = "$dir/family.toml"
+    let family_value = read_toml(family_file)?
+    let family = decode<Family>(family_value, family_file)?
+    for i in 0..family.id.len() {
+        let c = family.id.byte(i)
+        if !((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '-') { fail Fault.at(family_file, "`id` takes a-z, 0-9 and - only") }
+    }
+    let roles_file = "$dir/roles.toml"
+    let roles = decode<Roles>(read_toml(roles_file)?, roles_file)?
+    let maps: Vec<(str, Vec<Rule>)> = []
+    let names: Vec<str> = ["textmate", "treesitter"]
+    for name in names { maps.push((name.clone(), load_map("$dir/maps/$name.toml", roles)?)) }
+
+    let themes: Vec<std.json.Value> = []
+    let dark: std.json.Value = .Null
+    let light: std.json.Value = .Null
+    for file in family.themes {
+        let theme = load_palette(family, "$dir/palettes/$file.toml", file, roles, maps)?
+        if text_at(theme, "appearance") == "dark" && dark is .Null { dark = theme.clone() }
+        if text_at(theme, "appearance") == "light" && light is .Null { light = theme.clone() }
+        themes.push(theme)
+    }
+    if dark is .Null { fail Fault.at(family_file, "`themes` needs a dark palette") }
+    let root = std.json.object()
+    root.push("family", family_value)
+    root.push("themes", list(themes))
+    root.push("dark", dark)
+    root.push("light", light)
+
+    let whole: Vec<Vec<str>> = []
+    for group in roles.whole {
+        let .Some(members) = roles.roles.lookup(group) else { fail Fault.at(roles_file, "`whole`: no group `$group`") }
+        whole.push(["$group.$role" for (role, _) in members.entries()])
+    }
+    Spec { root: root.finish(), whole }
+}
+
+/// One theme: `id`, `name`, `appearance`, every role as `group: { role: "#hex" }`, and each map as a
+/// list of rows with `names`, `role`, `color` and `font`.
+priv fn load_palette(family: Family, file: str, short: str, roles: Roles, maps: Vec<(str, Vec<Rule>)>) -> std.json.Value needs { std.sys.Fs } fails { Fault } {
+    let raw = read_toml(file)?
+    refuse_unknown(raw, roles, file)?
+    let appearance = text_at(raw, "appearance")
+    if appearance != "dark" && appearance != "light" { fail Fault.at(file, "`appearance` must be dark or light") }
+    if text_at(raw, "name").is_empty() { fail Fault.at(file, "missing `name`") }
+
+    let theme = std.json.object()
+    theme.push("id", .Str("${family.id}-$short"))
+    theme.push("name", .Str("${family.name} ${text_at(raw, "name")}"))
+    theme.push("appearance", .Str(appearance))
+    for (group, members) in roles.roles.entries() {
+        let table = std.json.object()
+        for (role, _) in members.entries() { table.push(role, .Str(resolve(raw, "$group.$role", file, 0)?.hex())) }
+        theme.push(group, table.finish())
+    }
+    for (name, rules) in maps {
+        let rows: Vec<std.json.Value> = []
+        for rule in rules {
+            let row = std.json.object()
+            row.push("names", list([std.json.Value.Str(n.clone()) for n in rule.names]))
+            row.push("role", .Str(rule.role.clone()))
+            row.push("color", .Str(resolve(raw, rule.role, file, 0)?.hex()))
+            row.push("font", .Str(rule.font.clone()))
+            rows.push(row.finish())
+        }
+        theme.push(name, list(rows))
+    }
+    let done = theme.finish()
+    check_policy(done, roles, file)?
+    done
+}
+
+/// The color at `path`. A value is `#rrggbb`, `{group.name}`, or `{group.name}1f` for that color with alpha 1f.
+priv fn resolve(raw: std.json.Value, path: str, file: str, depth: u64) -> Color fails { Fault } {
+    if depth > 16 { fail Fault.at(file, "`$path` refers to itself") }
+    let value = lookup(raw, path) ?? { fail Fault.at(file, if depth == 0 { "missing role `$path`" } else { "no color or role `$path`" }) }
+    let text = value.as_str() ?? text_at(value, "hex")
+    if Color.parse(text) is .Some(c) { return c }
+    let end = text.find("}") ?? 0
+    if text.starts_with("{") && end > 0 {
+        let c = resolve(raw, text[1..end].clone(), file, depth + 1)?
+        if end + 1 == text.len() { return c }
+        if text.len() == end + 3 && Color.parse("#000000".concat(text[end + 1..text.len()])) is .Some(alpha) {
+            return c.with_alpha(alpha.channel(3))
+        }
+    }
+    fail Fault.at(file, "`$path` is \"$text\", not #rrggbb, {group.name} or {group.name}1f")
+}
+
+priv fn refuse_unknown(raw: std.json.Value, roles: Roles, file: str) fails { Fault } {
+    let .Object { keys, values } = raw else { return }
+    for i in 0..keys.len() {
+        let key = keys[i]
+        if key == "name" || key == "appearance" { continue }
+        let .Object { keys: names, values: entries } = values[i] else { fail Fault.at(file, "unknown entry `$key`") }
+        if key == "color" {
+            let seen: Map<str, str> = Map.new()
+            for j in 0..names.len() {
+                let hex = decode<Source>(entries[j], "$file color.${names[j]}")?.hex
+                let .Some(c) = Color.parse(hex) else { fail Fault.at(file, "`color.${names[j]}` is \"$hex\", not #rrggbb") }
+                let solid = c.with_alpha(255).hex()
+                if seen.lookup(solid) is .Some(other) { fail Fault.at(file, "`color.${names[j]}` repeats `color.$other`; write {color.$other}, plus two digits for alpha") }
+                seen.insert(solid, names[j].clone())
+            }
+            continue
+        }
+        let .Some(known) = roles.roles.lookup(key) else { fail Fault.at(file, "unknown group `$key`") }
+        for j in 0..names.len() {
+            if !known.contains(names[j]) { fail Fault.at(file, "unknown role `$key.${names[j]}`") }
+        }
+    }
+}
+
+priv fn check_policy(theme: std.json.Value, roles: Roles, file: str) fails { Fault } {
+    for rule in roles.contrast {
+        let on = role_color(theme, rule.on, file)?
+        if !on.is_opaque() { fail Fault.at(file, "`${rule.on}` is translucent, so its contrast is unknown") }
+        for path in rule.text {
+            let ratio = role_color(theme, path, file)?.over(on).contrast(on)
+            if ratio < rule.min { fail Fault.at(file, "`$path` on `${rule.on}` has contrast $ratio, below ${rule.min}") }
+        }
+    }
+    for rule in roles.distinct {
+        for i in 0..rule.roles.len() {
+            for j in i + 1..rule.roles.len() {
+                if role_color(theme, rule.roles[i], file)? == role_color(theme, rule.roles[j], file)? {
+                    fail Fault.at(file, "`${rule.roles[i]}` and `${rule.roles[j]}` look the same")
+                }
+            }
+        }
+    }
+}
+
+priv fn role_color(theme: std.json.Value, path: str, file: str) -> Color fails { Fault } {
+    let value = lookup(theme, path) ?? { fail Fault.at(file, "no role `$path`") }
+    Color.parse(value.as_str() ?? "") ?? { fail Fault.at(file, "`$path` is not a color") }
+}
+
+/// A map's rules, once every name in Blood's grammar is known to land on the right role.
+priv fn load_map(file: str, roles: Roles) -> Vec<Rule> needs { std.sys.Fs } fails { Fault } {
+    let names = decode<Names>(read_toml(file)?, file)?
+    for rule in names.rule {
+        let dot = rule.role.find(".") ?? { fail Fault.at(file, "`${rule.role}` is not a role") }
+        let known = roles.roles.lookup(rule.role[0..dot].clone()) ?? Map.new()
+        if !known.contains(rule.role[dot + 1..rule.role.len()].clone()) { fail Fault.at(file, "unknown role `${rule.role}`") }
+        if !(rule.font == "" || rule.font == "italic" || rule.font == "bold") { fail Fault.at(file, "unknown font `${rule.font}`") }
+    }
+    for (name, want) in names.blood.entries() {
+        let best: u64 = 0
+        let got = "no role"
+        for rule in names.rule {
+            for n in rule.names {
+                if (name == n || name.starts_with("$n.")) && n.len() > best {
+                    best = n.len()
+                    got = rule.role.clone()
+                }
+            }
+        }
+        if got != want { fail Fault.at(file, "Blood's `$name` gets $got, not $want") }
+    }
+    names.rule
+}

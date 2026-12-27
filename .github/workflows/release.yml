@@ -1,0 +1,22 @@
+name: release
+on: { push: { tags: ["v*"] } }
+permissions: {}
+jobs:
+  ci:
+    permissions: { contents: read }
+    uses: ./.github/workflows/ci.yml
+  release:
+    needs: ci
+    runs-on: ubuntu-24.04
+    environment: release
+    permissions: { contents: write, id-token: write }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: The tag is the version in spec/family.toml
+        run: grep -qxF "version = \"${GITHUB_REF_NAME#v}\"" spec/family.toml
+      - run: npx -y @vscode/vsce@4.1.1 package --no-dependencies -o "$GITHUB_WORKSPACE/theme.vsix"
+        working-directory: themes/editors/vscode
+      - run: gh release create "$GITHUB_REF_NAME" theme.vsix --verify-tag --generate-notes
+        env: { GH_TOKEN: "${{ github.token }}" }
+      - run: npx -y ovsx@1.5.0 publish theme.vsix --trusted-publishing --skip-duplicate
+      - run: npx -y @vscode/vsce@4.1.1 publish --oidc --packagePath theme.vsix --skip-duplicate

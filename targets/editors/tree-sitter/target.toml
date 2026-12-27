@@ -1,0 +1,5 @@
+docs = "https://tree-sitter.github.io/tree-sitter/cli/init-config.html"
+
+[[app]]
+name = "tree-sitter CLI"
+install = "Put the `theme` object of a {{family.id}}-* file in ~/.config/tree-sitter/config.json"

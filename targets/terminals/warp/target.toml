@@ -1,0 +1,5 @@
+docs = "https://docs.warp.dev/terminal/appearance/custom-themes/"
+
+[[app]]
+name = "Warp"
+install = "Copy the {{family.id}}-* files to ~/.warp/themes (macOS) or ~/.local/share/warp-terminal/themes (Linux), then Settings > Appearance > Themes"

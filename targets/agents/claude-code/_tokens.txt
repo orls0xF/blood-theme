@@ -1,0 +1,37 @@
+# The documented tokens, without the shimmer, rainbow and subagent ones:
+# https://code.claude.com/docs/en/terminal-config.md, read 2026-12-27. Claude Code ignores a wrong one.
+claude
+text
+inverseText
+inactive
+subtle
+suggestion
+permission
+remember
+success
+error
+warning
+merged
+promptBorder
+planMode
+autoAccept
+bashBorder
+ide
+fastMode
+effortUltra
+diffAdded
+diffRemoved
+diffAddedDimmed
+diffRemovedDimmed
+diffAddedWord
+diffRemovedWord
+userMessageBackground
+userMessageBackgroundHover
+bashMessageBackgroundColor
+memoryBackgroundColor
+selectionBg
+composerSidebarBackground
+rate_limit_fill
+rate_limit_empty
+briefLabelYou
+briefLabelClaude

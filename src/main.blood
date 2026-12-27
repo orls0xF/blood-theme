@@ -1,0 +1,78 @@
+/// `build` writes the theme files, `check` compares them, `verify` hands them to the real app.
+namespace theme
+
+@derive(cli.Command)
+priv enum Cli {
+    @cli.Command(help: "Write every theme file and remove the ones nothing generates any more")
+    Build,
+    @cli.Command(help: "Fail if a theme file is missing, edited or left over")
+    Check,
+    @cli.Command(help: "Let the real apps load their files: all, or one such as `verify terminals/ghostty`")
+    Verify { @cli.Command(positional: true) target: Option<str> },
+}
+
+pub fn main() -> u8 {
+    provide { std.sys.Host } {
+        cli.run_as<Cli>("theme", "dev") { cmd =>
+            try { run(cmd)? } catch {
+                Fault { file, line, why } => { std.sys.Stdio.eprintln("${Fault { file, line, why }}"); 1u8 },
+                std.sys.IoError { path, .. } => { std.sys.Stdio.eprintln("can't read or write $path"); 1u8 },
+            }
+        }
+    }
+}
+
+priv fn run(cmd: Cli) -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env, std.sys.Process } fails { std.sys.IoError, Fault } {
+    let spec = load_spec("spec")?
+    let targets = load_targets("targets")?
+    let files = render_all(spec, targets)?
+    match cmd {
+        .Build => {
+            for path in drift(files, folders(targets))? { std.sys.Stdio.eprintln("changed $path") }
+            write_files(files)?
+            for path in drift(files, folders(targets))? { std.sys.Fs.remove(path)? }
+            0
+        },
+        .Check => {
+            let stale = drift(files, folders(targets))?
+            for path in stale { std.sys.Stdio.eprintln("out of date: $path") }
+            if stale.is_empty() { 0 } else { 1 }
+        },
+        .Verify { target } => {
+            let failed: u8 = 0
+            let ran: u64 = 0
+            for t in targets {
+                if target is .Some(only) && t.dir != "targets/$only" { continue }
+                ran = ran + t.manifest.verify.len()
+                if !verify(t, spec) { failed = 1 }
+            }
+            if ran == 0 { std.sys.Stdio.eprintln("no `verify` command there"); failed = 1 }
+            failed
+        },
+    }
+}
+
+/// The folders that hold nothing but generated files.
+pub fn folders(targets: Vec<Target>) -> Vec<str> {
+    let out: Vec<str> = ["themes"]
+    for t in targets { if !t.out.starts_with("themes/") { out.push(t.out.clone()) } }
+    out
+}
+
+/// Runs the target's `verify` commands and prints one line for each.
+priv fn verify(t: Target, spec: Spec) -> bool needs { std.sys.Stdio, std.sys.Env, std.sys.Process } {
+    let here = std.sys.Env.var("PWD") ?? "."
+    let good = true
+    for line in t.manifest.verify {
+        for (text, _) in expand(std.text.join(line, "\n").replace("{{out}}", "$here/${t.out}"), [spec.root.clone()]) {
+            let argv = text.split("\n")
+            let why = try {
+                let ran = std.sys.Process.run_status(std.sys.argv_command(argv))?
+                if ran.status is .Code(0) { "" } else { "${ran.stdout}${ran.stderr}" }
+            } catch { std.sys.IoError { .. } => "can't start ${argv[0]}" }
+            std.sys.Stdio.eprintln("${if why.is_empty() { "ok" } else { "FAILED" }} ${std.text.join(argv, " ")}\n$why".trim())
+            if !why.is_empty() { good = false }
+        }
+    }
+    good
+}

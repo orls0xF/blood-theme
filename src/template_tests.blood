@@ -1,0 +1,49 @@
+namespace theme.template_tests
+
+priv const PAIR: str = r##"{"font":"italic","dark":{"id":"x","ground":"#000000","red":"#dc1f3a","tint":"#ffffff80","rows":[{"color":"#dc1f3a","names":["a","b"]},{"color":"#000000","names":["c"]}]},"light":{"ground":"#ffffff","tint":"#00000080"}}"##
+
+/// `text` rendered with both modes, inside the dark one, for an app without alpha.
+priv fn show(text: str) -> str { render("{{#with dark}}".concat(text).concat("{{/with}}"), PAIR, false) }
+
+priv fn render(text: str, data: str, alpha: bool) -> str {
+    let parts: Map<str, Vec<theme.Node>> = Map.new()
+    let scope: Vec<std.json.Value> = [std.json.Value.parse(data) ?? .Null]
+    let out = ""
+    try {
+        parts.insert("_p", theme.parse_template("_p", "<{{id}}>")?)
+        theme.render_nodes("t", theme.parse_template("t", text)?, scope, theme.Setup { parts, alpha }, mut out)?
+        out
+    } catch { f => "$f" }
+}
+
+test "holes, filters, loops and parts" {
+    assert show("{{red}}") == "#dc1f3a"
+    assert show("{{red | alpha 50 | over ground}}") == "#6e101d"
+    assert render("{{#with dark}}{{red | alpha 50}}{{/with}}", PAIR, true) == "#dc1f3a80"
+    assert show("{{font | map italic=1 else=0}}{{id | map italic=1 else=0}}") == "10"
+    assert show("{{#each rows ,}}{{names | json}}{{color}}{{/each}}") == r##"["a","b"]#dc1f3a,["c"]#000000"##
+    assert show("{{> _p}}") == "<x>"
+    assert show("{{ground | channel red}} {{#with tint}}{{it | over ground | channel blue}}{{/with}}") == "0.0 0.5019607843137255"
+}
+
+test "one mode or two" {
+    let text = "{{tint | over ground | pair}}{{#with light}}{{ground}}{{/with}}"
+    assert render(text, PAIR, false) == r##"{ "dark": "#808080", "light": "#7f7f7f" }#ffffff"##
+    assert render(text, r##"{"dark":{"ground":"#000000","tint":"#ffffff80"},"light":null}"##, false) == r##""#808080""##
+}
+
+test "a mistake names its line and never reaches a theme file" {
+    assert show("a\n{{rad}}") == "t:2: `rad`: unknown name"
+    assert show("a\n\nx = #ff0000").contains("write a role instead of #ff0000")
+    assert show("x = \"#f00\"").contains("write a role instead of #f00")
+    assert show("{{tint}}").contains("add `| over ROLE`")
+    assert show("{{dark.red}}") == "t:1: `dark.red`: use {{#with dark}}"
+    assert show("{{#each rows}}").contains("unexpected {{/with}}")
+    assert show("{{red | glow}}") == "t:1: `red`: unknown filter `glow`"
+    assert show("{{red | channel pink}}").contains("red, green or blue")
+    assert show("{{tint | channel red}}").contains("add `| over ROLE`")
+    assert show("{{red | channel red | alpha 5}}").contains("comes last")
+    assert show("{{> _q}}") == "t:1: no part `_q`"
+    assert render("{{id", PAIR, false) == "t:1: missing }}"
+    try { let _ = theme.parse_template("a/_p", "{{> _p}}")?; assert false } catch { f => assert f.why == "a part can't include a part" }
+}

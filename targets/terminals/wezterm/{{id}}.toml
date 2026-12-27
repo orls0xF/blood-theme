@@ -1,0 +1,33 @@
+[metadata]
+name = "{{id}}"
+author = "{{family.author}}"
+origin_url = "{{family.repo}}"
+
+[colors]
+foreground = "{{text.primary}}"
+background = "{{surface.ground}}"
+cursor_bg = "{{accent.bright}}"
+cursor_border = "{{accent.bright}}"
+cursor_fg = "{{surface.ground}}"
+selection_bg = "{{selection.solid}}"
+selection_fg = "{{selection.on_solid}}"
+ansi = [
+    "{{ansi.black}}",
+    "{{ansi.red}}",
+    "{{ansi.green}}",
+    "{{ansi.yellow}}",
+    "{{ansi.blue}}",
+    "{{ansi.magenta}}",
+    "{{ansi.cyan}}",
+    "{{ansi.white}}",
+]
+brights = [
+    "{{ansi.bright_black}}",
+    "{{ansi.bright_red}}",
+    "{{ansi.bright_green}}",
+    "{{ansi.bright_yellow}}",
+    "{{ansi.bright_blue}}",
+    "{{ansi.bright_magenta}}",
+    "{{ansi.bright_cyan}}",
+    "{{ansi.bright_white}}",
+]

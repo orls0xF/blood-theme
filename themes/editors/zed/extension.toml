@@ -1,0 +1,7 @@
+id = "blood-theme"
+name = "Blood Theme"
+version = "0.1.0"
+schema_version = 1
+authors = ["blood-theme contributors"]
+description = "Unofficial color theme based on blood-lang.org. Not affiliated with the Blood project."
+repository = "https://github.com/orls0xF/blood-theme"

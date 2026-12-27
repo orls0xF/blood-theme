@@ -1,0 +1,5 @@
+docs = "https://sw.kovidgoyal.net/kitty/kittens/themes/"
+
+[[app]]
+name = "kitty"
+install = "Copy the {{family.id}}-* files to ~/.config/kitty/themes, then run `kitten themes` and pick {{family.name}} Dark"

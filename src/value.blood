@@ -1,0 +1,41 @@
+/// Reading files, and small helpers over `std.json.Value`, the one shape that spec and templates share.
+namespace theme
+
+pub fn list(move items: Vec<std.json.Value>) -> std.json.Value { .List { items: items.items } }
+
+/// The value at `a.b.c`.
+pub fn lookup(root: std.json.Value, path: str) -> std.json.Value fails { NotFound } {
+    let at = root.clone()
+    for key in path.split(".") { at = at.get(key)? }
+    at
+}
+
+/// The text at `path`, or "" when it's missing or not text.
+pub fn text_at(root: std.json.Value, path: str) -> str {
+    let found = lookup(root, path) ?? .Null
+    found.as_str() ?? ""
+}
+
+pub fn read_file(file: str) -> str needs { std.sys.Fs } fails { Fault } {
+    try { std.sys.Fs.read_text(file)? } catch {
+        std.sys.IoError { .. } => fail Fault.at(file, "can't read it"),
+        Malformed { .. } => fail Fault.at(file, "not UTF-8"),
+    }
+}
+
+pub fn read_toml(file: str) -> std.json.Value needs { std.sys.Fs } fails { Fault } {
+    let doc = try { toml.parse(read_file(file)?)? } catch {
+        toml.Error { line, msg, .. } => fail Fault { file: file.clone(), line, why: msg },
+        e => fail e,
+    }
+    std.json.Value.parse(toml.encode_json(doc, false)) ?? .Null
+}
+
+pub fn decode<T: std.Json>(value: std.json.Value, file: str) -> T fails { Fault } {
+    try { std.json.decode<T>(value.encode())? } catch { e => fail Fault.at(file, e.format()) }
+}
+
+/// One name per line; `#` starts a comment line.
+pub fn read_list(file: str) -> Vec<str> needs { std.sys.Fs } fails { Fault } {
+    [line.trim() for line in read_file(file)?.lines() if !line.trim().is_empty() && !line.starts_with("#")]
+}

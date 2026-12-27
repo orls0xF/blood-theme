@@ -1,0 +1,10 @@
+docs = "https://code.claude.com/docs/en/terminal-config.md#create-a-custom-theme"
+
+[[app]]
+name = "Claude Code"
+install = "Copy the .json files to ~/.claude/themes, then `/theme`. It leaves the terminal background alone, so use the terminal theme too"
+
+[[keys]]
+file = "{{id}}.json"
+at = ["overrides"]
+list = "_tokens.txt"

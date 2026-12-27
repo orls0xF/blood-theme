@@ -1,0 +1,40 @@
+/// Writing the generated files, and noticing when the committed ones differ.
+namespace theme
+
+pub fn write_files(files: Vec<Output>) needs { std.sys.Fs } fails { std.sys.IoError } {
+    for file in files {
+        std.sys.Fs.make_dir_all(std.path.parent(file.path) ?? ".")?
+        std.sys.write_text(file.path, file.text)?
+    }
+}
+
+/// Paths that are missing, edited by hand, or left over in a folder that only holds generated files.
+pub fn drift(files: Vec<Output>, folders: Vec<str>) -> Vec<str> needs { std.sys.Fs } fails { std.sys.IoError } {
+    let stale: Vec<str> = []
+    let known: Set<str> = Set.new()
+    for file in files {
+        let same = try { std.sys.Fs.read_text(file.path)? == file.text } catch {
+            std.sys.IoError { kind: .NotFound, .. } | Malformed { .. } => false,
+            e => fail e,
+        }
+        if !same { stale.push(file.path.clone()) }
+        let _ = known.insert(file.path.clone())
+    }
+    for folder in folders {
+        for path in list_files(folder)? {
+            if known.insert(path.clone()) { stale.push(path.clone()) }
+        }
+    }
+    stale
+}
+
+pub fn list_files(dir: str) -> Vec<str> needs { std.sys.Fs } fails { std.sys.IoError } {
+    let out: Vec<str> = []
+    if !std.sys.Fs.exists(dir)? { return out }
+    for entry in std.sys.Fs.list(dir)? {
+        if entry.name == ".DS_Store" { continue }
+        let path = "$dir/${entry.name}"
+        if entry.kind is .Dir { out.append_move(list_files(path)?) } else { out.push(path) }
+    }
+    out
+}
