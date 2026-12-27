@@ -3,11 +3,11 @@ alpha = true
 
 [[app]]
 name = "VS Code"
-install = "In themes/editors/vscode run `npx @vscode/vsce package --no-dependencies`, then Extensions: Install from VSIX"
+install = "Run `code --install-extension {{family.publisher}}.{{family.id}}-theme`, or search Blood Theme in Extensions, then Preferences: Color Theme"
 
 [[app]]
 name = "Cursor, Windsurf, VSCodium"
-install = "The same .vsix"
+install = "Download theme.vsix from the [latest release]({{family.repo}}/releases/latest), then Extensions: Install from VSIX"
 
 [[keys]]
 file = "themes/{{id}}-color-theme.json"
