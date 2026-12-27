@@ -1,55 +1,20 @@
 {
   "$schema": "https://opencode.ai/theme.json",
-  "theme": {
-    "primary": {{accent.base | pair}},
-    "secondary": {{syntax.string | pair}},
-    "accent": {{accent.bright | pair}},
-    "error": {{status.error | pair}},
-    "warning": {{status.warning | pair}},
-    "success": {{status.success | pair}},
-    "info": {{status.info | pair}},
-    "text": {{text.primary | pair}},
-    "textMuted": {{text.secondary | pair}},
-    "background": {{surface.ground | pair}},
-    "backgroundPanel": {{surface.raised | pair}},
-    "backgroundElement": {{surface.inset | pair}},
-    "border": {{border.default | pair}},
-    "borderActive": {{border.focus | pair}},
-    "borderSubtle": {{border.subtle | pair}},
-    "diffAdded": {{status.success | pair}},
-    "diffRemoved": {{status.error | pair}},
-    "diffContext": {{text.secondary | pair}},
-    "diffHunkHeader": {{text.tertiary | pair}},
-    "diffHighlightAdded": {{status.success | pair}},
-    "diffHighlightRemoved": {{status.error | pair}},
-    "diffAddedBg": {{diff.added | over surface.ground | pair}},
-    "diffRemovedBg": {{diff.removed | over surface.ground | pair}},
-    "diffContextBg": {{surface.ground | pair}},
-    "diffLineNumber": {{text.tertiary | pair}},
-    "diffAddedLineNumberBg": {{diff.added | over surface.ground | pair}},
-    "diffRemovedLineNumberBg": {{diff.removed | over surface.ground | pair}},
-    "markdownText": {{text.code | pair}},
-    "markdownHeading": {{syntax.keyword | pair}},
-    "markdownLink": {{accent.bright | pair}},
-    "markdownLinkText": {{syntax.string | pair}},
-    "markdownCode": {{syntax.string | pair}},
-    "markdownBlockQuote": {{text.secondary | pair}},
-    "markdownEmph": {{text.primary | pair}},
-    "markdownStrong": {{text.primary | pair}},
-    "markdownHorizontalRule": {{border.control | pair}},
-    "markdownListItem": {{syntax.punctuation | pair}},
-    "markdownListEnumeration": {{syntax.punctuation | pair}},
-    "markdownImage": {{accent.bright | pair}},
-    "markdownImageText": {{syntax.string | pair}},
-    "markdownCodeBlock": {{text.code | pair}},
-    "syntaxComment": {{syntax.comment | pair}},
-    "syntaxKeyword": {{syntax.keyword | pair}},
-    "syntaxFunction": {{syntax.function | pair}},
-    "syntaxVariable": {{syntax.plain | pair}},
-    "syntaxString": {{syntax.string | pair}},
-    "syntaxNumber": {{syntax.number | pair}},
-    "syntaxType": {{syntax.type | pair}},
-    "syntaxOperator": {{syntax.punctuation | pair}},
-    "syntaxPunctuation": {{syntax.punctuation | pair}}
+  {{#with dark}}
+  "base": {
+    "categorical": ["red", "orange", "blue", "green", "purple"],
+    {{> _tokens.json}}
+  },
+  {{/with}}
+  {{#with light}}
+  "light": {
+    "hue": {{> _hue.json}},
+    {{> _tokens.json}}
+  },
+  {{/with}}
+  {{#with dark}}
+  "dark": {
+    "hue": {{> _hue.json}}
   }
+  {{/with}}
 }

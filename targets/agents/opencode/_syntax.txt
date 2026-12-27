@@ -1,0 +1,10 @@
+# SyntaxToken in packages/theme/src/tui/schema.ts, opencode v2.5.1
+comment
+keyword
+function
+variable
+string
+number
+type
+operator
+punctuation

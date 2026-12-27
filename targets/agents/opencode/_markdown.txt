@@ -1,0 +1,15 @@
+# MarkdownToken in packages/theme/src/tui/schema.ts, opencode v2.5.1
+text
+heading
+link
+linkText
+code
+blockQuote
+emphasis
+strong
+horizontalRule
+listItem
+listEnumeration
+image
+imageText
+codeBlock

@@ -1,5 +1,4 @@
-# https://opencode.ai/v1/docs/theme.json, read 2026-12-27. The schema requires only six, but the V2 migration
-# needs more (see migrateV1 in @opencode/theme), so all are required here.
+# https://opencode.ai/v1/docs/theme.json, read 2026-12-27: Kilo CLI reads opencode's first theme format.
 primary
 secondary
 accent

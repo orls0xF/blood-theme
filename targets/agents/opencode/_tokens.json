@@ -1,0 +1,168 @@
+"text": {
+      "base": "{{text.primary}}",
+      "muted": "{{text.secondary}}",
+      "faint": "{{text.tertiary}}",
+      "selection": "{{text.primary}}",
+      "action": {
+        "primary": {
+          "base": "{{text.primary}}",
+          "$focused": "{{text.primary}}",
+          "$selected": "{{accent.bright}}",
+          "$disabled": "{{text.disabled}}"
+        },
+        "secondary": {
+          "base": "{{text.secondary}}",
+          "$hovered": "{{text.primary}}",
+          "$focused": "{{accent.bright}}",
+          "$disabled": "{{text.disabled}}"
+        },
+        "destructive": {
+          "base": "{{accent.on}}",
+          "$disabled": "{{text.disabled}}"
+        }
+      },
+      "formfield": {
+        "base": "{{text.primary}}",
+        "$hovered": "{{accent.bright}}",
+        "$focused": "{{accent.bright}}",
+        "$pressed": "{{accent.bright}}",
+        "$selected": "{{accent.bright}}",
+        "$disabled": "{{text.disabled}}"
+      },
+      "feedback": {
+        "error": {
+          "base": "{{status.error}}"
+        },
+        "warning": {
+          "base": "{{status.warning}}"
+        },
+        "success": {
+          "base": "{{status.success}}"
+        },
+        "info": {
+          "base": "{{status.info}}"
+        }
+      }
+    },
+    "background": {
+      "base": "{{surface.ground}}",
+      "selection": "{{selection.background}}",
+      "raised": {
+        "base": "{{surface.raised}}",
+        "high": "{{surface.inset}}",
+        "max": "{{border.default}}"
+      },
+      "action": {
+        "primary": {
+          "base": "transparent",
+          "$hovered": "{{surface.inset}}",
+          "$focused": "{{surface.selected}}",
+          "$selected": "transparent"
+        },
+        "secondary": {
+          "base": "transparent"
+        },
+        "destructive": {
+          "base": "{{accent.base}}",
+          "$hovered": "{{accent.hover}}",
+          "$pressed": "{{accent.active}}",
+          "$disabled": "{{surface.inset}}"
+        }
+      },
+      "formfield": {
+        "base": "$background.base"
+      },
+      "feedback": {
+        "error": {
+          "base": "$background.base"
+        },
+        "warning": {
+          "base": "$background.base"
+        },
+        "success": {
+          "base": "$background.base"
+        },
+        "info": {
+          "base": "$background.base"
+        }
+      }
+    },
+    "border": {
+      "base": "{{border.default}}"
+    },
+    "scrollbar": {
+      "base": "{{border.control}}"
+    },
+    "diff": {
+      "text": {
+        "added": "{{status.success}}",
+        "removed": "{{status.error}}",
+        "context": "{{text.secondary}}",
+        "hunkHeader": "{{text.tertiary}}"
+      },
+      "background": {
+        "added": "{{diff.added | over surface.ground}}",
+        "removed": "{{diff.removed | over surface.ground}}",
+        "context": "{{surface.ground}}"
+      },
+      "highlight": {
+        "added": "{{status.success}}",
+        "removed": "{{status.error}}"
+      },
+      "lineNumber": {
+        "text": "{{text.tertiary}}",
+        "background": {
+          "added": "{{diff.added | over surface.ground}}",
+          "removed": "{{diff.removed | over surface.ground}}"
+        }
+      }
+    },
+    "find": {
+      "text": {
+        "current": "{{search.on_active}}"
+      },
+      "background": {
+        "match": "{{search.match | over surface.ground}}",
+        "current": "{{search.active}}"
+      }
+    },
+    "syntax": {
+      "comment": "{{syntax.comment}}",
+      "keyword": "{{syntax.keyword}}",
+      "function": "{{syntax.function}}",
+      "variable": "{{syntax.plain}}",
+      "string": "{{syntax.string}}",
+      "number": "{{syntax.number}}",
+      "type": "{{syntax.type}}",
+      "operator": "{{syntax.punctuation}}",
+      "punctuation": "{{syntax.punctuation}}"
+    },
+    "markdown": {
+      "text": "{{text.code}}",
+      "heading": "{{syntax.keyword}}",
+      "link": "{{accent.bright}}",
+      "linkText": "{{syntax.string}}",
+      "code": "{{syntax.string}}",
+      "blockQuote": "{{text.secondary}}",
+      "emphasis": "{{text.primary}}",
+      "strong": "{{text.primary}}",
+      "horizontalRule": "{{border.control}}",
+      "listItem": "{{syntax.punctuation}}",
+      "listEnumeration": "{{syntax.punctuation}}",
+      "image": "{{accent.bright}}",
+      "imageText": "{{syntax.string}}",
+      "codeBlock": "{{text.code}}"
+    },
+    "@dialog": {
+      "background": {
+        "base": "$background.raised.base",
+        "action": {
+          "primary": {
+            "$hovered": "$background.raised.max"
+          },
+          "secondary": {
+            "$hovered": "$background.raised.max"
+          }
+        }
+      }
+    }

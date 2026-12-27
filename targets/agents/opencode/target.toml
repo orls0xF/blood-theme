@@ -1,15 +1,18 @@
-docs = "https://opencode.ai/v1/docs/themes"
+# opencode 2. Its first format lives on in ../kilo.
+docs = "https://opencode.ai/docs/themes"
 
 [[app]]
 name = "opencode"
-install = "Copy the .json files to ~/.config/opencode/themes, then `/themes`"
-
-[[app]]
-name = "Kilo CLI"
-install = "Copy the .json files to ~/.config/kilo/themes, then `/themes`"
+install = "Copy the .json files to ~/.config/opencode/themes, then `/themes`. Needs opencode 2"
 
 [[keys]]
 file = "{{pair.id}}.json"
-at = ["theme"]
-list = "_roles.txt"
+at = ["base.syntax", "light.syntax"]
+list = "_syntax.txt"
+complete = true
+
+[[keys]]
+file = "{{pair.id}}.json"
+at = ["base.markdown", "light.markdown"]
+list = "_markdown.txt"
 complete = true

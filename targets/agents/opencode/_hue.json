@@ -1,0 +1,82 @@
+{
+      "gray": {
+        "100": "{{text.primary}}",
+        "200": "{{text.secondary}}",
+        "300": "{{text.tertiary}}",
+        "400": "{{text.disabled}}",
+        "500": "{{border.control}}",
+        "600": "{{border.default}}",
+        "700": "{{surface.inset}}",
+        "800": "{{surface.raised}}",
+        "900": "{{surface.ground}}"
+      },
+      "red": {
+        "100": "{{accent.base | alpha 40 | over text.primary}}",
+        "200": "{{accent.bright}}",
+        "300": "{{accent.base}}",
+        "400": "{{accent.base}}",
+        "500": "{{accent.base | alpha 65 | over surface.ground}}",
+        "600": "{{accent.base | alpha 40 | over surface.ground}}",
+        "700": "{{accent.base | alpha 25 | over surface.ground}}",
+        "800": "{{accent.base | alpha 15 | over surface.ground}}",
+        "900": "{{accent.base | alpha 8 | over surface.ground}}"
+      },
+      "orange": {
+        "100": "{{syntax.string | alpha 40 | over text.primary}}",
+        "200": "{{syntax.string}}",
+        "300": "{{syntax.string}}",
+        "400": "{{syntax.string}}",
+        "500": "{{syntax.string | alpha 65 | over surface.ground}}",
+        "600": "{{syntax.string | alpha 40 | over surface.ground}}",
+        "700": "{{syntax.string | alpha 25 | over surface.ground}}",
+        "800": "{{syntax.string | alpha 15 | over surface.ground}}",
+        "900": "{{syntax.string | alpha 8 | over surface.ground}}"
+      },
+      "yellow": {
+        "100": "{{status.warning | alpha 40 | over text.primary}}",
+        "200": "{{status.warning}}",
+        "300": "{{status.warning}}",
+        "400": "{{status.warning}}",
+        "500": "{{status.warning | alpha 65 | over surface.ground}}",
+        "600": "{{status.warning | alpha 40 | over surface.ground}}",
+        "700": "{{status.warning | alpha 25 | over surface.ground}}",
+        "800": "{{status.warning | alpha 15 | over surface.ground}}",
+        "900": "{{status.warning | alpha 8 | over surface.ground}}"
+      },
+      "green": {
+        "100": "{{status.success | alpha 40 | over text.primary}}",
+        "200": "{{status.success}}",
+        "300": "{{status.success}}",
+        "400": "{{status.success}}",
+        "500": "{{status.success | alpha 65 | over surface.ground}}",
+        "600": "{{status.success | alpha 40 | over surface.ground}}",
+        "700": "{{status.success | alpha 25 | over surface.ground}}",
+        "800": "{{status.success | alpha 15 | over surface.ground}}",
+        "900": "{{status.success | alpha 8 | over surface.ground}}"
+      },
+      "blue": {
+        "100": "{{status.info | alpha 40 | over text.primary}}",
+        "200": "{{status.info}}",
+        "300": "{{status.info}}",
+        "400": "{{status.info}}",
+        "500": "{{status.info | alpha 65 | over surface.ground}}",
+        "600": "{{status.info | alpha 40 | over surface.ground}}",
+        "700": "{{status.info | alpha 25 | over surface.ground}}",
+        "800": "{{status.info | alpha 15 | over surface.ground}}",
+        "900": "{{status.info | alpha 8 | over surface.ground}}"
+      },
+      "purple": {
+        "100": "{{status.conflict | alpha 40 | over text.primary}}",
+        "200": "{{status.conflict}}",
+        "300": "{{status.conflict}}",
+        "400": "{{status.conflict}}",
+        "500": "{{status.conflict | alpha 65 | over surface.ground}}",
+        "600": "{{status.conflict | alpha 40 | over surface.ground}}",
+        "700": "{{status.conflict | alpha 25 | over surface.ground}}",
+        "800": "{{status.conflict | alpha 15 | over surface.ground}}",
+        "900": "{{status.conflict | alpha 8 | over surface.ground}}"
+      },
+      "accent": "$hue.red",
+      "interactive": "$hue.red",
+      "neutral": "$hue.gray"
+    }
