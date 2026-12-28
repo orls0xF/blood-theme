@@ -51,6 +51,7 @@ Get the files with `git clone https://github.com/orls0xF/blood-theme`, then find
 | App | How to install |
 |---|---|
 | [Neovim](colors) | Add this repository to your plugin manager, then `:colorscheme blood-dark` |
+| [Vim](colors) | Copy the .vim files to ~/.vim/colors, then `set termguicolors` and `colorscheme blood-dark` in ~/.vimrc |
 | [Sublime Text](themes/editors/sublime) | Copy the .tmTheme files to Packages/User (Preferences: Browse Packages), then UI: Select Color Scheme |
 | [Codex CLI](themes/editors/sublime) | Copy the .tmTheme files to ~/.codex/themes, then `/theme` |
 | [bat, delta](themes/editors/sublime) | Copy the .tmTheme files to `$(bat --config-dir)/themes`, run `bat cache --build`, then `bat --theme=blood-dark` |
@@ -105,7 +106,7 @@ It refuses a palette whose text is too hard to read.
 | [spec/](spec) | The design: roles, the colors that fill them, and which piece of code gets which role |
 | [targets/](targets) | One folder per theme format: the app's own file with role names where the colors go |
 | [src/](src) | The engine that combines the two |
-| [themes/](themes), [colors/](colors), [images/](images) | The result. Generated, never edited |
+| [themes/](themes), [colors/](colors), [images/](images) | The result. Generated, never edited, except the screenshots `images/vscode-*.png` |
 | [film/](film) | The film above, also written in Blood |
 
 ## Credits

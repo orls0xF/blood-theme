@@ -14,8 +14,8 @@ selected = "Selected list row, matched bracket, your own message in a chat"
 primary = "Interface text"
 code = "Plain code"
 secondary = "Descriptions, icons"
-tertiary = "Placeholders, inactive tabs, line numbers"
-disabled = "Disabled and ignored items"
+tertiary = "Placeholders, inactive tabs"
+disabled = "Disabled and ignored items, line numbers"
 
 [roles.border]
 subtle = "Dividers inside a surface"

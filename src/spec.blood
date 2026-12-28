@@ -253,7 +253,7 @@ priv fn load_map(file: str, roles: Roles) -> Vec<Rule> needs { std.sys.Fs } fail
         let dot = rule.role.find(".") ?? { fail Fault.at(file, "`${rule.role}` is not a role") }
         let known = roles.roles.lookup(rule.role[0..dot].clone()) ?? Map.new()
         if !known.contains(rule.role[dot + 1..rule.role.len()].clone()) { fail Fault.at(file, "unknown role `${rule.role}`") }
-        if !(rule.font == "" || rule.font == "italic" || rule.font == "bold") { fail Fault.at(file, "unknown font `${rule.font}`") }
+        if !(rule.font == "" || rule.font == "italic" || rule.font == "bold" || rule.font == "underline") { fail Fault.at(file, "unknown font `${rule.font}`") }
     }
     for (name, want) in names.blood.entries() {
         let best: u64 = 0

@@ -150,6 +150,11 @@
         "font_style": "italic",
         "font_weight": 400
       },
+      "string.documentation": {
+        "color": "#7d7d7c",
+        "font_style": "italic",
+        "font_weight": 400
+      },
       "keyword": {
         "color": "#ff4258",
         "font_style": "normal",
@@ -246,6 +251,16 @@
         "font_weight": 400
       },
       "concept": {
+        "color": "#c2bbaf",
+        "font_style": "normal",
+        "font_weight": 400
+      },
+      "label": {
+        "color": "#c2bbaf",
+        "font_style": "normal",
+        "font_weight": 400
+      },
+      "lifetime": {
         "color": "#c2bbaf",
         "font_style": "normal",
         "font_weight": 400
@@ -420,6 +435,16 @@
         "font_style": "normal",
         "font_weight": 400
       },
+      "link_text": {
+        "color": "#efd9a9",
+        "font_style": "normal",
+        "font_weight": 400
+      },
+      "markup.link": {
+        "color": "#efd9a9",
+        "font_style": "normal",
+        "font_weight": 400
+      },
       "link_uri": {
         "color": "#efd9a9",
         "font_style": "normal",
@@ -437,26 +462,6 @@
       },
       "primary": {
         "color": "#f2f2f2",
-        "font_style": "normal",
-        "font_weight": 400
-      },
-      "link_text": {
-        "color": "#f2f2f2",
-        "font_style": "normal",
-        "font_weight": 400
-      },
-      "markup.link": {
-        "color": "#f2f2f2",
-        "font_style": "normal",
-        "font_weight": 400
-      },
-      "label": {
-        "color": "#ff4258",
-        "font_style": "normal",
-        "font_weight": 400
-      },
-      "lifetime": {
-        "color": "#ff4258",
         "font_style": "normal",
         "font_weight": 400
       },
@@ -525,6 +530,11 @@
         "font_style": "italic",
         "font_weight": 400
       },
+      "string.documentation": {
+        "color": "#686868",
+        "font_style": "italic",
+        "font_weight": 400
+      },
       "keyword": {
         "color": "#dc1f3a",
         "font_style": "normal",
@@ -621,6 +631,16 @@
         "font_weight": 400
       },
       "concept": {
+        "color": "#585248",
+        "font_style": "normal",
+        "font_weight": 400
+      },
+      "label": {
+        "color": "#585248",
+        "font_style": "normal",
+        "font_weight": 400
+      },
+      "lifetime": {
         "color": "#585248",
         "font_style": "normal",
         "font_weight": 400
@@ -795,6 +815,16 @@
         "font_style": "normal",
         "font_weight": 400
       },
+      "link_text": {
+        "color": "#4e3b0a",
+        "font_style": "normal",
+        "font_weight": 400
+      },
+      "markup.link": {
+        "color": "#4e3b0a",
+        "font_style": "normal",
+        "font_weight": 400
+      },
       "link_uri": {
         "color": "#4e3b0a",
         "font_style": "normal",
@@ -812,26 +842,6 @@
       },
       "primary": {
         "color": "#0a0a0a",
-        "font_style": "normal",
-        "font_weight": 400
-      },
-      "link_text": {
-        "color": "#0a0a0a",
-        "font_style": "normal",
-        "font_weight": 400
-      },
-      "markup.link": {
-        "color": "#0a0a0a",
-        "font_style": "normal",
-        "font_weight": 400
-      },
-      "label": {
-        "color": "#c0182f",
-        "font_style": "normal",
-        "font_weight": 400
-      },
-      "lifetime": {
-        "color": "#c0182f",
         "font_style": "normal",
         "font_weight": 400
       },

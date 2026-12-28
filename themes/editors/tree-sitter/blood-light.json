@@ -15,6 +15,11 @@
       "italic": true,
       "bold": false
     },
+    "string.documentation": {
+      "color": "#686868",
+      "italic": true,
+      "bold": false
+    },
     "keyword": {
       "color": "#dc1f3a",
       "italic": false,
@@ -111,6 +116,16 @@
       "bold": false
     },
     "concept": {
+      "color": "#585248",
+      "italic": false,
+      "bold": false
+    },
+    "label": {
+      "color": "#585248",
+      "italic": false,
+      "bold": false
+    },
+    "lifetime": {
       "color": "#585248",
       "italic": false,
       "bold": false
@@ -285,6 +300,16 @@
       "italic": false,
       "bold": false
     },
+    "link_text": {
+      "color": "#4e3b0a",
+      "italic": false,
+      "bold": false
+    },
+    "markup.link": {
+      "color": "#4e3b0a",
+      "italic": false,
+      "bold": false
+    },
     "link_uri": {
       "color": "#4e3b0a",
       "italic": false,
@@ -302,26 +327,6 @@
     },
     "primary": {
       "color": "#0a0a0a",
-      "italic": false,
-      "bold": false
-    },
-    "link_text": {
-      "color": "#0a0a0a",
-      "italic": false,
-      "bold": false
-    },
-    "markup.link": {
-      "color": "#0a0a0a",
-      "italic": false,
-      "bold": false
-    },
-    "label": {
-      "color": "#c0182f",
-      "italic": false,
-      "bold": false
-    },
-    "lifetime": {
-      "color": "#c0182f",
       "italic": false,
       "bold": false
     },

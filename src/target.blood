@@ -33,6 +33,8 @@ pub struct Keys {
     pub at: Vec<str>,
     /// A file of this folder with one key per line.
     pub list: str,
+    /// A file like it, with the keys no theme may leave out.
+    @std.Json(default: true) pub must: str,
     /// The app wants all of them.
     @std.Json(default: true) pub complete: bool,
 }
@@ -141,7 +143,7 @@ priv fn Target.render(t: Target, spec: Spec) -> Vec<Output> needs { std.sys.Fs }
             let text = ""
             render_nodes(source, setup.parts.get(name) ?? [], names, setup, mut text)?
             if path.ends_with(".json") { text = tidy_json(source, text)? }
-            for k in t.manifest.keys { if k.file == name { check_keys(source, text, k, read_list("${t.dir}/${k.list}")?, !(light is .Null))? } }
+            for k in t.manifest.keys { if k.file == name { check_keys(source, text, k, read_list("${t.dir}/${k.list}")?, if k.must.is_empty() { [] } else { read_list("${t.dir}/${k.must}")? }, !(light is .Null))? } }
             if path.ends_with(".toml") { check_toml(source, text)? }
             if text.starts_with("<?xml") || path.ends_with(".svg") { check_xml(source, text)? }
             out.push(Output { path: "${t.out}/$path", text })

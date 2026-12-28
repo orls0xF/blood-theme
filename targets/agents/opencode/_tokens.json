@@ -110,7 +110,7 @@
         "removed": "{{status.error}}"
       },
       "lineNumber": {
-        "text": "{{text.tertiary}}",
+        "text": "{{text.disabled}}",
         "background": {
           "added": "{{diff.added | over surface.ground}}",
           "removed": "{{diff.removed | over surface.ground}}"

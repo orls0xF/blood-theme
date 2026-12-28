@@ -1,7 +1,7 @@
 # The project's own facts. A new name or a release is an edit here.
 name = "Blood"
 id = "blood"     # lowercase letters, digits and dashes: it becomes file names and extension ids
-version = "0.1.1"
+version = "1.0.0"
 author = "blood-theme contributors"
 publisher = "orls0xF"
 repo = "https://github.com/orls0xF/blood-theme"

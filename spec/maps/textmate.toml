@@ -3,15 +3,15 @@
 [[rule]]
 role = "syntax.comment"
 font = "italic"
-names = ["comment", "punctuation.definition.comment", "string.quoted.docstring"]
+names = ["string.quoted.docstring punctuation.definition.string", "comment", "punctuation.definition.comment", "string.quoted.docstring"]
 
 [[rule]]
 role = "syntax.keyword"
-names = ["keyword", "storage", "storage.type", "storage.modifier", "constant.language", "variable.language", "keyword.operator.new", "keyword.operator.expression", "keyword.operator.word", "entity.name.tag"]
+names = ["keyword.type.go", "variable.parameter.function.language.special", "keyword.operator.logical.python", "punctuation.definition.keyword", "punctuation.definition.directive", "keyword", "storage", "storage.type", "storage.modifier", "constant.language", "variable.language", "keyword.operator.new", "keyword.operator.expression", "keyword.operator.word", "entity.name.tag"]
 
 [[rule]]
 role = "syntax.type"
-names = ["entity.name.type", "entity.name.class", "entity.other.inherited-class", "support.type", "support.class", "storage.type.primitive", "storage.type.numeric", "variable.other.enummember", "variable.other.constant", "constant.other", "entity.other.attribute-name", "entity.name.constant", "support.constant"]
+names = ["storage.type.java", "storage.type.generic.java", "storage.type.object.array.java", "storage.type.built-in", "storage.type.string.go", "storage.type.error.go", "storage.type.boolean.go", "storage.type.byte.go", "storage.type.rune.go", "storage.type.uintptr.go", "keyword.type", "keyword.other.type.php", "entity.name.label", "entity.name.type", "entity.name.class", "entity.other.inherited-class", "support.type", "support.class", "storage.type.primitive", "storage.type.numeric", "storage.type.basic", "keyword.format.specifier", "variable.other.enummember", "variable.other.constant", "constant.other", "entity.other.attribute-name.class", "entity.other.attribute-name.id", "entity.name.constant", "support.constant"]
 
 [[rule]]
 role = "syntax.function"
@@ -19,32 +19,33 @@ names = ["entity.name.function", "entity.name.command", "support.function", "var
 
 [[rule]]
 role = "syntax.attribute"
-names = ["entity.name.attribute", "entity.name.function.decorator", "punctuation.definition.annotation", "punctuation.definition.decorator", "storage.type.annotation"]
+names = ["entity.name.attribute", "entity.other.attribute-name", "entity.name.function.decorator", "punctuation.definition.annotation", "punctuation.definition.decorator", "storage.type.annotation"]
 
 [[rule]]
 role = "syntax.string"
-names = ["string", "constant.character", "punctuation.definition.string", "punctuation.section.embedded", "variable.interpolation", "storage.type.string", "source.blood string meta.embedded", "source.blood string meta.embedded keyword.operator", "markup.inline.raw", "markup.underline.link"]
+names = ["storage.type.format", "constant.language.symbol", "constant.language.symbol punctuation.definition.constant", "constant.other.symbol", "constant.keyword", "constant.character.entity punctuation.definition.entity", "string.regexp keyword.other", "string.regexp keyword.operator", "constant.other.character-class", "source.rst entity.name.tag", "string", "constant.character", "punctuation.definition.string", "punctuation.section.embedded", "variable.interpolation", "storage.type.string", "source.blood string meta.embedded", "source.blood string meta.embedded keyword.operator", "markup.inline.raw"]
+
+[[rule]]
+role = "syntax.string"
+font = "underline"
+names = ["markup.underline.link"]
 
 [[rule]]
 role = "syntax.number"
-names = ["constant.numeric", "keyword.other.unit"]
+names = ["storage.type.numeric.bigint", "log.constant", "constant.other.color", "constant.other.color punctuation.definition.constant", "constant.numeric", "keyword.other.unit"]
 
 [[rule]]
 role = "syntax.punctuation"
-names = ["punctuation", "meta.brace", "keyword.operator", "entity.name.operator", "support.other.parenthesis"]
+names = ["keyword.symbol.fsharp", "keyword.symbol.arrow", "support.constant.handlebars", "punctuation.section.embedded.begin.php", "punctuation.section.embedded.end.php", "punctuation", "meta.brace", "keyword.operator", "entity.name.operator", "support.other.parenthesis"]
 
 [[rule]]
 role = "syntax.plain"
-names = ["variable", "support.variable", "entity.name.variable", "entity.name.namespace", "entity.name.scope-resolution", "entity.name.module", "support.type.property-name", "meta.object-literal.key", "meta.template.expression"]
+names = ["entity.name.tag.yaml", "keyword.other.definition.ini", "keyword.other.definition.properties", "entity.name.section.fsharp", "entity.name.type.package", "entity.name.type.namespace", "entity.name.type.module", "storage.modifier.import", "storage.modifier.package", "meta.embedded", "variable.other.constant.ts", "variable.other.constant.tsx", "variable.other.constant.js", "variable.other.constant.jsx", "variable", "support.variable", "entity.name.variable", "entity.name.namespace", "entity.name.scope-resolution", "entity.name.module", "support.type.property-name", "meta.object-literal.key", "meta.template.expression"]
 
 [[rule]]
 role = "syntax.keyword"
 font = "bold"
 names = ["markup.heading", "entity.name.section"]
-
-[[rule]]
-role = "accent.bright"
-names = ["entity.name.label"]
 
 [[rule]]
 role = "text.primary"
@@ -66,11 +67,11 @@ names = ["markup.inserted"]
 
 [[rule]]
 role = "status.error"
-names = ["markup.deleted", "invalid"]
+names = ["log.error", "markup.deleted", "invalid"]
 
 [[rule]]
 role = "status.warning"
-names = ["markup.changed"]
+names = ["log.warning", "markup.changed"]
 
 # Every scope in Blood's grammar (editors/textmate/blood.tmLanguage.json, 91b6fea2) and the role it must end up with.
 [blood]

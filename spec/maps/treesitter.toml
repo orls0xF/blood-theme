@@ -3,7 +3,7 @@
 [[rule]]
 role = "syntax.comment"
 font = "italic"
-names = ["comment", "comment.doc", "string.doc"]
+names = ["comment", "comment.doc", "string.doc", "string.documentation"]
 
 [[rule]]
 role = "syntax.keyword"
@@ -11,7 +11,7 @@ names = ["keyword", "keyword.modifier", "boolean", "variable.special", "variable
 
 [[rule]]
 role = "syntax.type"
-names = ["type", "type.builtin", "type.definition", "tag.component", "constructor", "constant", "variant", "enum", "concept"]
+names = ["type", "type.builtin", "type.definition", "tag.component", "constructor", "constant", "variant", "enum", "concept", "label", "lifetime"]
 
 [[rule]]
 role = "syntax.function"
@@ -53,15 +53,11 @@ names = ["selector.pseudo"]
 
 [[rule]]
 role = "syntax.string"
-names = ["text.literal", "link_uri", "markup.raw", "markup.link.url"]
+names = ["text.literal", "link_text", "markup.link", "link_uri", "markup.raw", "markup.link.url"]
 
 [[rule]]
 role = "syntax.plain"
-names = ["primary", "link_text", "markup.link"]
-
-[[rule]]
-role = "accent.bright"
-names = ["label", "lifetime"]
+names = ["primary"]
 
 [[rule]]
 role = "text.primary"

@@ -120,7 +120,7 @@
         "removed": "#ff4258"
       },
       "lineNumber": {
-        "text": "#898989",
+        "text": "#686868",
         "background": {
           "added": "#11170e",
           "removed": "#1b0407"
@@ -372,7 +372,7 @@
         "removed": "#c0182f"
       },
       "lineNumber": {
-        "text": "#686868",
+        "text": "#898989",
         "background": {
           "added": "#eff5ec",
           "removed": "#fbe4e7"

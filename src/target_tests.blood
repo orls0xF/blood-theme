@@ -9,9 +9,9 @@ test "the repository holds no code but Blood" {
                 let words = path.split(".")
                 if code.contains(words[words.len() - 1]) { bad.push(path.clone()) }
                 if !path.ends_with(".vim") { continue }
-                // Neovim's format is a script. Ours only sets values.
+                // The format of Vim and Neovim is a script. Ours only sets values.
                 for line in theme.read_file(path)?.lines() {
-                    if line.is_empty() || line.starts_with("\"") || line.starts_with("{{") || line == "highlight clear" { continue }
+                    if line.is_empty() || line.starts_with("\"") || line.starts_with("{{") || line == "highlight clear" || line == "if has(\"nvim\")" || line == "endif" { continue }
                     let plain = line.starts_with("highlight ") || line.starts_with("let g:") || line.starts_with("set background=")
                     if !plain || line.contains("|") && !line.contains("{{") { bad.push("$path: $line") }
                 }
@@ -26,7 +26,7 @@ test "every editor Blood supports has a theme, and so do the apps we promise" {
     provide { std.sys.Host } {
         let names = ""
         for t in theme.load_targets("targets")? { for app in t.manifest.app { names.push("${app.name}, ") } }
-        for name in ["VS Code", "Cursor", "Windsurf", "VSCodium", "Zed", "Neovim", "Sublime Text", "tree-sitter CLI"] { assert names.contains("$name, ") }
+        for name in ["VS Code", "Cursor", "Windsurf", "VSCodium", "Zed", "Neovim", "Vim", "Sublime Text", "tree-sitter CLI"] { assert names.contains("$name, ") }
         for name in ["T3 Code", "Claude Code", "opencode", "Codex CLI", "Pi"] { assert names.contains("$name, ") }
         for name in ["Ghostty", "kitty", "Alacritty", "WezTerm", "iTerm2", "Windows Terminal", "Warp"] { assert names.contains("$name, ") }
     }
@@ -62,6 +62,7 @@ priv fn try_target(manifest: str, name: str, template: str) -> str {
         theme.Output { path: "README.md", text: "<!-- install tables: written by `blood run -- build` from targets/ -->\n<!-- end of install tables -->" },
         theme.Output { path: "targets/k/x/target.toml", text: "docs = \"d\"\napp = [{ name = \"X\", install = \"i\" }]\n$manifest" },
         theme.Output { path: "targets/k/x/_keys.txt", text: "# source\na\nb\n" },
+        theme.Output { path: "targets/k/x/_must.txt", text: "b\n" },
         theme.Output { path: "targets/k/x/$name", text: template.clone() },
     ]
     let ground: str = r##"{"family":{"id":"x"},"themes":[],"pairs":[{"pair":{"id":"x"},"dark":{},"light":null}],"one":"#111111","two":"#222222"}"##
@@ -83,6 +84,9 @@ test "a target mistake is found before anything is written" {
     assert try_target(keys, "f.json", "{\"c\": {\"a\": 1, \"b\": 2}}") == "ok"
     assert try_target(keys, "f.json", "{\"c\": {\"a\": 1, \"bb\": 2}}") == "the app has no `bb` in `c` (_keys.txt)"
     assert try_target(keys, "f.json", "{\"c\": {\"a\": 1}}") == "`c` lacks `b` (_keys.txt)"
+    let must = "keys = [{ file = \"f.json\", at = [\"c\"], list = \"_keys.txt\", must = \"_must.txt\" }]"
+    assert try_target(must, "f.json", "{\"c\": {\"b\": 1}}") == "ok"
+    assert try_target(must, "f.json", "{\"c\": {\"a\": 1}}") == "`c` lacks `b` (_must.txt)"
     assert try_target(keys, "f.json", "{\"d\": {}}") == "none of the objects in `keys.at` exist"
     assert try_target(keys, "g.json", "{}") == "`keys` is about `f.json`, which isn't there"
     assert try_target("", "f.json", "{\"a\": 1, \"a\": 2}") == "the key \"a\" appears twice"

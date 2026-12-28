@@ -25,7 +25,7 @@
     "diffAddedBg": {{diff.added | over surface.ground | pair}},
     "diffRemovedBg": {{diff.removed | over surface.ground | pair}},
     "diffContextBg": {{surface.ground | pair}},
-    "diffLineNumber": {{text.tertiary | pair}},
+    "diffLineNumber": {{text.disabled | pair}},
     "diffAddedLineNumberBg": {{diff.added | over surface.ground | pair}},
     "diffRemovedLineNumberBg": {{diff.removed | over surface.ground | pair}},
     "markdownText": {{text.code | pair}},

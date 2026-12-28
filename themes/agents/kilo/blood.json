@@ -98,8 +98,8 @@
       "light": "#ffffff"
     },
     "diffLineNumber": {
-      "dark": "#898989",
-      "light": "#686868"
+      "dark": "#686868",
+      "light": "#898989"
     },
     "diffAddedLineNumberBg": {
       "dark": "#1a2016",

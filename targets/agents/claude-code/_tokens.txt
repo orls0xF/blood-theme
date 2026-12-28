@@ -1,4 +1,4 @@
-# The documented tokens, without the shimmer, rainbow and subagent ones:
+# The documented tokens, without the rainbow and subagent ones:
 # https://code.claude.com/docs/en/terminal-config.md, read 2026-12-27. Claude Code ignores a wrong one.
 claude
 text
@@ -35,3 +35,9 @@ rate_limit_fill
 rate_limit_empty
 briefLabelYou
 briefLabelClaude
+claudeShimmer
+warningShimmer
+permissionShimmer
+promptBorderShimmer
+inactiveShimmer
+fastModeShimmer

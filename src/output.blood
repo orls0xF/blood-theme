@@ -28,7 +28,7 @@ priv fn repeated_key(v: std.json.Value) -> Option<str> {
 
 /// The keys of the JSON in `text` against the app's own list. A dark-only family may lack an object
 /// that only holds the light theme, but never all of them.
-pub fn check_keys(source: str, text: str, k: Keys, names: Vec<str>, both_modes: bool) fails { Fault } {
+pub fn check_keys(source: str, text: str, k: Keys, names: Vec<str>, must: Vec<str>, both_modes: bool) fails { Fault } {
     let root = std.json.Value.parse(text) ?? .Null
     let found: u64 = 0
     for at in k.at {
@@ -39,6 +39,9 @@ pub fn check_keys(source: str, text: str, k: Keys, names: Vec<str>, both_modes: 
             let .Object { keys, .. } = object else { fail Fault.at(source, "`$at` is not an object") }
             for i in 0..keys.len() {
                 if !names.contains(keys[i]) { fail Fault.at(source, "the app has no `${keys[i]}` in `$at` (${k.list})") }
+            }
+            for name in must {
+                if object.get_view(name) is .None { fail Fault.at(source, "`$at` lacks `$name` (${k.must})") }
             }
             for name in names {
                 if k.complete && object.get_view(name) is .None { fail Fault.at(source, "`$at` lacks `$name` (${k.list})") }

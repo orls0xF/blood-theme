@@ -7,7 +7,7 @@ Install the latest [Blood](https://blood-lang.org), then run everything from the
     blood test              check them
     blood run -- verify     let the real apps load them (needs those apps)
 
-Never edit `themes/`, `colors/` or `images/`. Commit them together with your change.
+Never edit `themes/`, `colors/` or `images/`: they are generated, except the screenshots `images/vscode-*.png`, which are taken by hand. Commit them together with your change.
 
 ## Change a color
 
@@ -48,6 +48,7 @@ A new palette is a new file there, plus its name in `themes` of `spec/family.tom
        at = ["colors"]
        list = "_keys.txt"
        complete = true      # only if the app needs all of them
+       must = "_colored.txt" # or a second list: the keys whose default would show the app's own colors
 
 5. If the app can check a theme without a window, add the command as `verify`.
 6. Run `blood run -- build` and `blood test`, and commit everything.

@@ -13,3 +13,4 @@ install = "Download theme.vsix from the [latest release]({{family.repo}}/release
 file = "themes/{{id}}-color-theme.json"
 at = ["colors"]
 list = "_colors.txt"
+must = "_colored.txt"

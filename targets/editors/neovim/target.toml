@@ -1,7 +1,12 @@
 docs = "https://neovim.io/doc/user/syntax.html"
 out = "colors"     # plugin managers load colors/ from the repository root only
-verify = [["nvim", "--clean", "--headless", "--cmd", "set rtp^={{out}}/..", "+try | colorscheme {{id}} | catch | cquit | endtry", "+q"]]
+verify = [["nvim", "--clean", "--headless", "--cmd", "set rtp^={{out}}/..", "+try | colorscheme {{id}} | catch | cquit | endtry", "+q"],
+          ["vim", "-Nu", "NONE", "-es", "--cmd", "set rtp^={{out}}/..", "+try | colorscheme {{id}} | catch | cquit | endtry", "+if v:warningmsg != '' | cquit | endif", "+qa!"]]
 
 [[app]]
 name = "Neovim"
 install = "Add this repository to your plugin manager, then `:colorscheme {{family.id}}-dark`"
+
+[[app]]
+name = "Vim"
+install = "Copy the .vim files to ~/.vim/colors, then `set termguicolors` and `colorscheme {{family.id}}-dark` in ~/.vimrc"
